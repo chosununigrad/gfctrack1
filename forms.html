@@ -23,6 +23,7 @@
   --bg:#12161D;--panel:#1A2029;--ink:#E7EBF1;--soft:#B3BCC9;--mute:#8B95A4;--line:#2E3643;
   --accent:#E07A88;--accent-soft:#3A2228;--ok:#6FD3A0;--ok-bg:#16302A;--cond:#F2C063;--cond-bg:#3A2E14;--no:#FF8F85;--no-bg:#3B1C1A;color-scheme:dark}
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.55}
 .wrap{max-width:1280px;margin:0 auto;padding-block:24px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:18px}
 header{display:flex;flex-direction:column;gap:6px}
@@ -65,7 +66,7 @@ table.mem td.r{text-align:right;font-family:var(--f-num);white-space:nowrap}
 .sub{font-size:13px;color:var(--mute);margin:0}
 .ex{font-size:12px;font-weight:600;color:var(--cond);background:var(--cond-bg);border-radius:6px;padding:2px 8px;align-self:flex-start}
 /* ---- 서식 미리보기(종이) ---- */
-.paperwrap{overflow-x:auto;border-radius:12px;border:1px solid var(--line);background:var(--bg)}
+.paperwrap{overflow:hidden;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--bg)}
 .paper{background:var(--paper);color:var(--paper-ink);width:794px;min-height:1123px;margin:0 auto;padding:46px 52px;font-size:12.5px;line-height:1.5;font-family:'Malgun Gothic','Apple SD Gothic Neo',var(--f-body)}
 .paper .hbox{border-top:3px double var(--paper-ink);border-bottom:3px double var(--paper-ink);padding:6px 4px;display:flex;gap:12px;font-weight:700}
 .paper .hbox .no{min-width:52px}
@@ -88,16 +89,38 @@ table.mem td.r{text-align:right;font-family:var(--f-num);white-space:nowrap}
   .paperwrap{border:0;overflow:visible}
   .paper{width:auto;min-height:0;padding:0;margin:0}
   @page{size:A4;margin:16mm 15mm}
+  .paper{zoom:1!important}
+  .paperwrap{padding:0}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* ---- 틀 다듬기 ---- */
+:root{--w:1280px}
+.wrap{max-width:var(--w)!important}
+.topbar{background:var(--ink);color:var(--bg)}
+.topbar .in{max-width:var(--w);margin:0 auto;padding-block:12px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.topbar .brand{font-weight:700;font-size:14px;letter-spacing:.02em;display:flex;align-items:center;gap:10px}
+.topbar .brand i{display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--accent)}
+.topbar nav{display:flex;gap:4px}
+.topbar nav a{color:inherit;text-decoration:none;font-size:14px;font-weight:600;padding:6px 12px;border-radius:999px;opacity:.75}
+.topbar nav a[aria-current="page"]{background:var(--bg);color:var(--ink);opacity:1}
+.topbar nav a:hover{opacity:1}
+nav.tabs{border-bottom:0;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:4px;gap:4px;align-self:flex-start;max-width:100%}
+nav.tabs button,nav.tabs [role=tab]{border-bottom:0!important;border-radius:9px;padding:8px 16px}
+nav.tabs button[aria-selected="true"]{background:var(--ink);color:var(--bg)}
+.grid{align-items:start!important}
+.grid label{justify-content:flex-start!important}
+.grid label small{order:3;min-height:0!important}
+footer.contact{position:static!important}
+h1{font-size:28px;letter-spacing:-.01em}
 </style>
 </head>
 <body>
+<div class="topbar"><div class="in"><span class="brand"><i></i>MECA Global Field Challenge · Track 1</span><nav aria-label="페이지"><a href="index.html">경비 확인</a><a href="forms.html" aria-current="page">서식 작성 도우미</a></nav></div></div>
 <div class="wrap">
   <header>
-    <p class="eyebrow">MECA GLOBAL FIELD CHALLENGE · TRACK 1 자율설계형</p>
     <h1>Track 1 서식 작성 도우미</h1>
-    <p class="lead"><a href="index.html" style="color:var(--accent);font-weight:600">← 경비 확인(쓸 수 있나요?·계산·마감)</a><br>공통 정보와 팀원을 한 번만 넣으면 서식 1~4가 채워지고, 한도·단가·마감을 자동으로 점검합니다. 다 되면 인쇄하거나 PDF로 저장한 뒤 서명해서 제출하세요.</p>
+    <p class="lead">공통 정보와 팀원을 한 번만 넣으면 서식 1~4가 채워지고, 한도·단가·마감을 자동으로 점검합니다. 다 되면 인쇄하거나 PDF로 저장한 뒤 서명해서 제출하세요.</p>
     <p class="privacy">입력한 내용은 이 브라우저 안에서만 쓰이고 어디로도 전송·저장되지 않습니다. 창을 닫으면 사라지니, 이어서 쓰려면 ‘작성 내용 파일로 저장’을 누르세요.</p>
     <div class="row noprint">
       <button class="btn" type="button" id="save">작성 내용 파일로 저장</button>
@@ -366,6 +389,8 @@ function alertBox(msg){$('#issues').insertAdjacentHTML('afterbegin',`<li class="
 $('#print').addEventListener('click',()=>window.print());
 
 renderMembers();renderAll();
+function fitPaper(){const w=$('.paperwrap').clientWidth-24;$('#paper').style.zoom=Math.min(1,w/794)}
+window.addEventListener('resize',fitPaper);fitPaper();
 })();
 </script>
 </body>
