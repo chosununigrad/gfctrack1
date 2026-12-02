@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Track 1 경비 확인</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<style>
+/* 레이아웃: 위에 학생이 바로 쓰는 세 도구(쓸 수 있나 / 얼마까지 / 언제까지)를 탭으로, 아래에 문의처 고정 */
+:root{
+  --bg:#F4F5F7;--panel:#FFFFFF;--ink:#1B2A41;--soft:#4F5B6D;--mute:#7A8597;--line:#D9DEE6;
+  --accent:#8B1E2D;--accent-soft:#F6E9EB;
+  --ok:#1F7A4D;--ok-bg:#E5F3EC;--cond:#9A6200;--cond-bg:#FBF1DD;--no:#B42318;--no-bg:#FCE8E6;--ask:#3D5A80;--ask-bg:#E6EDF6;
+  --f-body:'IBM Plex Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif;--f-num:'IBM Plex Mono',ui-monospace,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#12161D;--panel:#1A2029;--ink:#E7EBF1;--soft:#B3BCC9;--mute:#8B95A4;--line:#2E3643;
+  --accent:#E07A88;--accent-soft:#3A2228;
+  --ok:#6FD3A0;--ok-bg:#16302A;--cond:#F2C063;--cond-bg:#3A2E14;--no:#FF8F85;--no-bg:#3B1C1A;--ask:#9DB8E0;--ask-bg:#1C2A3D;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#12161D;--panel:#1A2029;--ink:#E7EBF1;--soft:#B3BCC9;--mute:#8B95A4;--line:#2E3643;
+  --accent:#E07A88;--accent-soft:#3A2228;
+  --ok:#6FD3A0;--ok-bg:#16302A;--cond:#F2C063;--cond-bg:#3A2E14;--no:#FF8F85;--no-bg:#3B1C1A;--ask:#9DB8E0;--ask-bg:#1C2A3D;color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.6}
+.wrap{max-width:920px;margin:0 auto;padding-block:28px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:20px}
+header{display:flex;flex-direction:column;gap:6px}
+.eyebrow{font-size:12px;font-weight:600;letter-spacing:.08em;color:var(--accent)}
+h1{font-size:26px;line-height:1.3;margin:0;text-wrap:balance}
+.lead{margin:0;color:var(--soft);max-width:62ch}
+.limits{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:4px 12px;font-size:13px;color:var(--soft)}
+.chip b{color:var(--ink);font-family:var(--f-num);font-weight:600}
+nav.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);overflow-x:auto}
+nav.tabs button{font:inherit;font-weight:600;color:var(--mute);background:none;border:0;border-bottom:3px solid transparent;padding:10px 14px;cursor:pointer;white-space:nowrap}
+nav.tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
+nav.tabs button:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:16px}
+.search{display:flex;gap:8px}
+input,select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;min-width:0;width:100%}
+input[type=number],.num{font-family:var(--f-num);font-variant-numeric:tabular-nums}
+.btn{font:inherit;font-weight:600;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;padding:9px 14px;cursor:pointer;white-space:nowrap}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.quick{display:flex;flex-wrap:wrap;gap:6px}
+.quick button{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--bg);color:var(--soft);border-radius:999px;padding:4px 11px;cursor:pointer}
+.quick button:hover{border-color:var(--accent);color:var(--ink)}
+.res{display:flex;flex-direction:column;gap:10px}
+.card{border:1px solid var(--line);border-left-width:5px;border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.card.ok{border-left-color:var(--ok)}.card.cond{border-left-color:var(--cond)}.card.no{border-left-color:var(--no)}.card.ask{border-left-color:var(--ask)}
+.card h3{margin:0;font-size:16px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.card p{margin:0;color:var(--soft)}
+.card .how{font-size:13px;color:var(--mute)}
+.pill{font-size:12px;font-weight:700;border-radius:6px;padding:2px 8px}
+.pill.ok{color:var(--ok);background:var(--ok-bg)}.pill.cond{color:var(--cond);background:var(--cond-bg)}.pill.no{color:var(--no);background:var(--no-bg)}.pill.ask{color:var(--ask);background:var(--ask-bg)}
+.contactline{font-size:13px;font-weight:600;color:var(--ask)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px}
+.grid .full{grid-column:1/-1}
+.grid{align-items:end}
+.grid label{justify-content:flex-end}
+.grid label small{min-height:1.3em}
+label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;color:var(--soft)}
+label small{font-weight:400;color:var(--mute)}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--bg);color:var(--soft);border-radius:8px;padding:8px 12px;cursor:pointer}
+.seg button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);color:var(--ink);font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+td.r,th.r{text-align:right;font-family:var(--f-num);font-variant-numeric:tabular-nums;white-space:nowrap}
+tfoot td{font-weight:700;border-bottom:0}
+.tablewrap{overflow-x:auto}
+.verdict{display:flex;flex-direction:column;gap:8px;border-radius:10px;padding:14px 16px}
+.verdict.ok{background:var(--ok-bg)}.verdict.no{background:var(--no-bg)}.verdict.cond{background:var(--cond-bg)}
+.verdict strong{font-size:17px}
+.verdict.ok strong{color:var(--ok)}.verdict.no strong{color:var(--no)}.verdict.cond strong{color:var(--cond)}
+.bar{height:10px;border-radius:6px;background:var(--line);overflow:hidden}
+.bar span{display:block;height:100%;background:var(--ok)}
+.bar.over span{background:var(--no)}
+ul.notes{margin:0;padding-left:18px;color:var(--soft);font-size:14px;display:flex;flex-direction:column;gap:4px}
+.dates{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.dbox{border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.dbox span{font-size:12px;color:var(--mute);font-weight:600}
+.dbox b{font-family:var(--f-num);font-size:17px}
+.dbox.hot{border-color:var(--accent);background:var(--accent-soft)}
+footer.contact{position:sticky;bottom:0;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 16px;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between}
+footer.contact .t{display:flex;flex-direction:column}
+footer.contact .t b{font-size:15px}
+footer.contact .t span{font-size:13px;color:var(--mute)}
+.tel{font-family:var(--f-num);font-weight:600;font-size:16px;user-select:all}
+.fine{font-size:12px;color:var(--mute);margin:0}
+.ex{font-size:12px;font-weight:600;color:var(--cond);background:var(--cond-bg);border-radius:6px;padding:2px 8px;align-self:flex-start}
+@media (max-width:620px){.grid,.dates{grid-template-columns:1fr}h1{font-size:22px}.search{flex-direction:column}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.cat{display:flex;flex-wrap:wrap;gap:6px}
+.cat button{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--panel);color:var(--soft);border-radius:8px;padding:5px 10px;cursor:pointer}
+.cat button[aria-pressed="true"]{border-color:var(--ink);color:var(--ink);font-weight:600}
+.src{font-size:12px;color:var(--mute)}
+.sub{font-size:13px;color:var(--mute);margin:0}
+.fxline{font-size:13px;border-radius:8px;padding:8px 10px}
+.fxline.ok{background:var(--ok-bg);color:var(--ok)}.fxline.cond{background:var(--cond-bg);color:var(--cond)}
+h2{font-size:17px;margin:0}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.steps li{border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:grid;grid-template-columns:150px minmax(0,1fr);gap:4px 14px}
+.steps li b{font-family:var(--f-num);font-size:14px}
+.steps li .what{font-weight:600}
+.steps li .docs{grid-column:2;font-size:13px;color:var(--soft)}
+.steps li.hot{border-color:var(--accent);background:var(--accent-soft)}
+.del{font:inherit;font-size:12px;border:0;background:none;color:var(--no);cursor:pointer;padding:0}
+@media (max-width:620px){.steps li{grid-template-columns:1fr}.steps li .docs{grid-column:1}}
+body{margin:0}
+
+/* ---- 틀 다듬기 ---- */
+:root{--w:1040px}
+.wrap{max-width:var(--w)!important}
+.topbar{background:var(--ink);color:var(--bg)}
+.topbar .in{max-width:var(--w);margin:0 auto;padding-block:12px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.topbar .brand{font-weight:700;font-size:14px;letter-spacing:.02em;display:flex;align-items:center;gap:10px}
+.topbar .brand i{display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--accent)}
+.topbar nav{display:flex;gap:4px}
+.topbar nav a{color:inherit;text-decoration:none;font-size:14px;font-weight:600;padding:6px 12px;border-radius:999px;opacity:.75}
+.topbar nav a[aria-current="page"]{background:var(--bg);color:var(--ink);opacity:1}
+.topbar nav a:hover{opacity:1}
+nav.tabs{border-bottom:0;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:4px;gap:4px;align-self:flex-start;max-width:100%}
+nav.tabs button,nav.tabs [role=tab]{border-bottom:0!important;border-radius:9px;padding:8px 16px}
+nav.tabs button[aria-selected="true"]{background:var(--ink);color:var(--bg)}
+.grid{align-items:start!important}
+.grid label{justify-content:flex-start!important}
+.grid label small{order:3;min-height:0!important}
+footer.contact{position:static!important}
+h1{font-size:28px;letter-spacing:-.01em}
+</style>
+</head>
+<body>
+<div class="topbar"><div class="in"><span class="brand"><i></i>MECA Global Field Challenge · Track 1</span><nav aria-label="페이지"><a href="index.html" aria-current="page">경비 확인</a><a href="forms.html">서식 작성 도우미</a></nav></div></div>
+<div class="wrap">
+  <header>
+    <h1>이 경비, 쓸 수 있을까요?</h1>
+    <p class="lead">궁금한 걸 문장 그대로 물어보거나, 1인·팀 경비를 지침 단가로 계산하거나, 출국·귀국일로 제출 마감을 확인하세요. 애매하면 결제 전에 대학원교학팀에 먼저 물어보세요.</p>
+    <div class="limits">
+      <span class="chip">1인 여비 <b>4,000,000원</b> 이내</span>
+      <span class="chip">팀 한도 = <b>신청서 금액</b></span>
+      <span class="chip">정산 마감 <b>2027. 2. 5.(금)</b></span>
+      <span class="chip">환율 = 출장 신청일 <b>현찰 살 때</b></span>
+      <span class="chip" id="fxchip"></span>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="도구 선택">
+    <button role="tab" id="tab-check" aria-controls="v-check" aria-selected="true" data-view="check">쓸 수 있나요?</button>
+    <button role="tab" id="tab-calc" aria-controls="v-calc" aria-selected="false" data-view="calc">경비 계산</button>
+    <button role="tab" id="tab-dates" aria-controls="v-dates" aria-selected="false" data-view="dates">일정·마감</button>
+  </nav>
+
+  <!-- 1. 항목 확인 -->
+  <section class="panel" id="v-check" role="tabpanel" aria-labelledby="tab-check">
+    <input id="q" type="search" placeholder="예: 방문기관 사람들이랑 저녁 먹어도 돼요? / 공항에서 호텔까지 택시" aria-label="궁금한 것을 문장으로 입력" autocomplete="off">
+    <div class="quick" id="quick" aria-label="자주 묻는 질문"></div>
+    <div class="res" id="res" aria-live="polite"></div>
+    <div class="row" style="justify-content:space-between"><h2>전체 항목</h2><div class="cat" id="vf"></div></div>
+    <div class="res" id="all"></div>
+  </section>
+
+  <!-- 2. 계산기 -->
+  <section class="panel" id="v-calc" role="tabpanel" aria-labelledby="tab-calc" hidden>
+    <span class="ex">예시 값이 들어 있어요 · 내 값으로 바꿔 보세요</span>
+    <h2>1인 경비</h2>
+    <div class="grid">
+      <div class="full"><label>누구인가요?</label>
+        <div class="seg" id="who">
+          <button type="button" data-v="stu" aria-pressed="true">학생</button>
+          <button type="button" data-v="asst" aria-pressed="false">교수(조교수)</button>
+          <button type="button" data-v="assoc" aria-pressed="false">교수(부교수 이상)</button>
+        </div>
+      </div>
+      <label for="fxdate">출장 신청일 <small>이 날 고시환율(현찰 살 때)을 적용</small>
+        <input id="fxdate" type="date" value="2026-12-28">
+      </label>
+      <label for="rate">적용 환율(원/US$)
+        <input id="rate" type="number" inputmode="decimal" min="0" step="0.01" value="1420">
+      </label>
+      <div class="full" id="fxinfo"></div>
+      <label for="nNa">‘나’ 등급 숙박 박수 <small>영국(런던 제외)·독일·일본(동경 제외)</small>
+        <input id="nNa" type="number" inputmode="numeric" min="0" value="6">
+      </label>
+      <label for="hNa">‘나’ 등급 1박 요금(US$, 1인) <small>2인 1실이면 객실 요금 ÷ 2</small>
+        <input id="hNa" type="number" inputmode="decimal" min="0" value="150">
+      </label>
+      <label for="nGa">‘가’ 등급 숙박 박수 <small>런던·동경 등에서 자는 날</small>
+        <input id="nGa" type="number" inputmode="numeric" min="0" value="0">
+      </label>
+      <label for="hGa">‘가’ 등급 1박 요금(US$, 1인)
+        <input id="hGa" type="number" inputmode="decimal" min="0" value="0">
+      </label>
+      <label for="dNa">‘나’ 등급 활동 날수 <small>일비·식비 받을 날(활동일지 제출일)</small>
+        <input id="dNa" type="number" inputmode="numeric" min="0" value="6">
+      </label>
+      <label for="dGa">‘가’ 등급 활동 날수
+        <input id="dGa" type="number" inputmode="numeric" min="0" value="0">
+      </label>
+      <label for="air">항공료(원, 왕복·다구간 포함)
+        <input id="air" type="number" inputmode="numeric" min="0" step="1000" value="1600000">
+      </label>
+      <label for="dom">국내 교통(원) <small>광주↔인천공항 왕복 등</small>
+        <input id="dom" type="number" inputmode="numeric" min="0" step="1000" value="100000">
+      </label>
+      <label for="rail">도시 간 이동(원) <small>현지 기차·고속버스, 일정표에 있는 구간만</small>
+        <input id="rail" type="number" inputmode="numeric" min="0" step="1000" value="0">
+      </label>
+      <label for="meals">제공받는 식사 횟수 <small>항공·숙소·방문기관 제공</small>
+        <input id="meals" type="number" inputmode="numeric" min="0" value="0">
+      </label>
+      <label class="full" for="pname">이름(팀 표에 넣을 때) <small>예: 팀원1</small>
+        <input id="pname" type="text" value="팀원1" autocomplete="off">
+      </label>
+    </div>
+    <div class="tablewrap"><table id="calcT" aria-label="1인 경비 계산 결과"></table></div>
+    <div id="verdict"></div>
+    <div class="row"><button class="btn pri" type="button" id="addp">이 사람을 팀 표에 추가</button></div>
+
+    <h2>팀 합계</h2>
+    <div class="grid">
+      <label for="team">우리 팀
+        <select id="team">
+          <option value="19000000">GimLAB · 19,000,000원</option>
+          <option value="19000000">MECA GEAR · 19,000,000원</option>
+          <option value="16000000">LAMP · 16,000,000원</option>
+          <option value="12550000">EE · 12,550,000원</option>
+        </select>
+      </label>
+      <div class="full" style="display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap"><button class="btn" type="button" id="copyt">표 복사(서식 3에 붙여넣기)</button><button class="btn" type="button" id="clrt">표 비우기</button></div>
+    </div>
+    <div class="tablewrap"><table id="teamT" aria-label="팀 경비 합계"></table></div>
+    <div id="tverdict"></div>
+    <p class="sub">팀 표는 이 브라우저에만 임시로 남습니다. 제출은 서식 3·4로 해 주세요.</p>
+  </section>
+
+  <!-- 3. 마감일 -->
+  <section class="panel" id="v-dates" role="tabpanel" aria-labelledby="tab-dates" hidden>
+    <span class="ex">예시 날짜가 들어 있어요 · 우리 팀 날짜로 바꿔 보세요</span>
+    <div class="grid">
+      <label for="dep">출국일(광주 출발일)<input id="dep" type="date" value="2027-01-18"></label>
+      <label for="ret">귀국일(광주 도착일)<input id="ret" type="date" value="2027-01-25"></label>
+    </div>
+    <div id="dverdict"></div>
+    <ol class="steps" id="steps"></ol>
+  </section>
+
+  <p class="fine">안내용 페이지입니다. 환율은 하나은행(구 외환은행) 고시 USD 현찰 살 때 값을 영업일마다 자동으로 가져옵니다. 기준: 「RISE 사업비 집행 및 관리 매뉴얼(4차 개정)」 국외 출장 여비 지급표(p.57)·등급표(p.58)·회의비(p.18, p.52)·필수 증빙(p.40~47)·집행 제한 항목(p.19)과 Track 1 운영 기준. 최종 판단은 대학원교학팀이 합니다.</p>
+
+  <footer class="contact" aria-label="문의처">
+    <div class="t"><b>대학원교학팀 · Global Field Challenge 담당</b><span>애매하면 결제 전에 먼저 물어보세요</span></div>
+    <div style="display:flex;align-items:center;gap:8px"><span class="tel" id="tel">062-230-6416</span><button class="btn" type="button" id="copytel">번호 복사</button></div>
+  </footer>
+</div>
+
+<script>
+(function(){
+const ASK='대학원교학팀 문의 062-230-6416';
+/* 하나은행(구 외환은행) 고시환율 USD 현찰 살 때 — 영업일마다 자동 업데이트 */
+const FX={"2026-11-30":{"v":1350.01,"at":"2026-11-30 18:01"}};/*FX-DATA*/
+/* v: ok 가능 · cond 조건부 · no 불가 · ask 문의 / c: 함께 나오면 이 항목으로 보는 단어 묶음 */
+const R=[
+ {n:'항공료',k:['항공','비행기','항공권','왕복','이코노미','항공편','편도','다구간'],v:'ok',w:'실제 결제한 금액(왕복·다구간)을 지원합니다. 학생은 이코노미, 교수는 지침 직급별 좌석 기준입니다.',h:'e나라도움 카드 결제 · 영수증/카드전표, e-ticket 예약확인증, 탑승권(귀국편까지) 보관',s:'지침 p.47, p.57'},
+ {n:'비즈니스석·좌석 업그레이드',k:['비즈니스','business','업그레이드','프리미엄','좌석지정','좌석 지정','비상구'],v:'cond',w:'비즈니스석은 부교수 이상만 지침상 가능합니다. 학생·조교수는 이코노미이며, 유료 좌석 지정·업그레이드 비용은 지원하지 않습니다. 어느 경우든 1인 4,000,000원을 넘을 수 없습니다.',h:'',s:'지침 p.57'},
+ {n:'숙박비',k:['숙박','호텔','숙소','에어비앤비','airbnb','게스트하우스','호스텔','방','객실'],v:'cond',w:'1박 상한 안에서 실제 결제액만 지원합니다. 학생 나 160·가 223달러, 교수 나 207·가 282달러(1인 기준). 2인 1실이면 객실 요금을 인원으로 나눠 상한과 비교합니다.',h:'e나라도움 카드 결제 · 영수증/카드전표, 인보이스 · 상한을 넘는 숙소는 예약 전에 문의',s:'지침 p.47, p.57'},
+ {n:'숙박 할인정액(영수증이 없을 때)',k:['할인정액','영수증없','영수증 없','숙박영수증'],v:'cond',w:'숙박비 내역을 확인할 수 없을 때만 상한의 85%를 정액으로 지급할 수 있고, 같은 출장에서 실비와 섞을 수 없습니다.',h:'미리 교학팀과 상의하세요.',s:'지침 p.59 제18조의2'},
+ {n:'일비',k:['일비','일당'],v:'ok',w:'학생 30달러, 교수 35달러 × 활동일지를 낸 날수. 현지 교통·통신·공항세가 여기에 포함됩니다.',h:'귀국 후 개인 계좌로 지급 · 일일 활동일지(사진 포함) 필수',s:'지침 p.57'},
+ {n:'식비',k:['식비','밥','식사','점심','저녁','아침','레스토랑','식당','사먹','먹어'],v:'ok',w:'학생 나 59·가 81달러, 교수 나 78·가 107달러 × 날수의 정액입니다. 항공·숙소·방문기관에서 식사를 제공받으면 그만큼 줄어듭니다. 내가 먹는 밥값은 영수증 없이 이 정액으로 받습니다.',h:'귀국 후 개인 계좌로 지급 · 활동일지에 제공받은 식사를 적기',s:'지침 p.57'},
+ {n:'현지 교통비(택시·지하철·버스)',k:['택시','지하철','버스','우버','uber','그랩','grab','볼트','트램','교통카드','오이스터','현지교통','공항철도','공항버스','셔틀','메트로'],c:[[['택시','버스','지하철','우버','그랩','트램','메트로'],['공항','호텔','숙소','타','이동','기관']]],v:'no',w:'현지 교통비(공항↔숙소 포함)는 일비에 포함되어 있어 따로 지급하지 않습니다.',h:'일비로 충당하세요.',s:'지침 p.57 일비 포함 항목'},
+ {n:'도시 간 이동(기차·고속버스)',k:['기차','철도','ktx','유로스타','고속버스','도시간','신칸센','렌페','ice','열차'],c:[[['다른도시','타도시','도시로','도시까지','근교'],['이동','가','기차','버스']]],v:'cond',w:'공항이 있는 도시 밖으로 이동하는 도시 간 운임은 실비로 정산할 수 있습니다. 일정표에 이동 구간이 있어야 합니다.',h:'가능하면 e나라도움 카드 결제 · 승차권, 영수증 · 처음이면 결제 전에 문의',s:'Track 1 운영 기준'},
+ {n:'국내 구간 교통(광주↔인천공항)',k:['인천공항','리무진','광주','국내교통','국내구간','공항리무진','srt'],v:'ok',w:'광주에서 인천공항까지 대중교통 실비를 지원합니다.',h:'승차권(실물 또는 온라인), 영수증 또는 카드전표',s:'지침 p.47'},
+ {n:'통신비(유심·로밍·eSIM)',k:['유심','usim','로밍','esim','이심','통신','데이터','와이파이','포켓와이파이','심카드'],v:'no',w:'현지 통신비는 일비에 포함되어 있어 따로 지급하지 않습니다.',h:'일비로 충당하세요.',s:'지침 p.57 일비 포함 항목'},
+ {n:'공항세·유류할증료',k:['공항세','출국세','유류할증료','유류','택스','tax'],v:'cond',w:'항공권 금액에 들어 있는 세금·유류할증료는 항공료로 함께 처리됩니다. 현지에서 따로 내는 공항세는 일비에 포함됩니다.',h:'항공권 영수증에 포함된 금액만 항공료로 정산',s:'지침 p.57'},
+ {n:'여행자보험',k:['보험','여행자보험'],v:'no',w:'사업비로 지원하지 않습니다(자부담). 다만 가입은 필수입니다.',h:'출국 1주일 전까지 보험증서를 교학팀에 제출',s:'Track 1 운영 기준'},
+ {n:'취소·변경 수수료',k:['취소','환불','수수료','위약금','노쇼','날짜변경','일정변경'],v:'no',w:'한 번 결제한 뒤 생기는 취소·변경 수수료는 본인이 부담합니다.',h:'일정·인원을 확정한 뒤 결제하세요. 일정·인원을 바꾸려면 연수계획 변경 신청서(서식 2)를 먼저 냅니다.',s:'Track 1 운영 기준'},
+ {n:'개인 카드·현금으로 항공·숙박 결제',k:['개인카드','내카드','체크카드','현금','내돈','먼저결제','선결제'],v:'no',w:'항공·숙박·교통은 보조금 전용카드(e나라도움 카드) 결제가 원칙입니다. 개인 카드나 현금으로 낸 금액은 정산이 어렵습니다.',h:'결제 전에 교학팀과 카드 사용 일정을 잡으세요.',s:'지침 p.57'},
+ {n:'회의비(출국 전 국내 회의)',k:['회의비','사전모임','팀회의','회식','오리엔테이션'],c:[[['회의','모임'],['한국','국내','출국전','가기전','출발전','학교']]],v:'cond',w:'출국 전 국내 회의만, 팀별 예산 신청서에 넣고 예산 변경 승인 후 사용할 수 있습니다. 1인 1식 50,000원 이내, 09:00~22:00 결제(공휴일·심야 불가), 회의 1건에 1번 결제, 주류 불가.',h:'카드영수증, 회의록(일시·장소·내용·사진), 참석자 명단(자필 서명, 전자서명 불인정) · 건당 50만원 이상은 참석자 확인서',s:'지침 p.18, p.45, p.52 / 관리지침 제21조'},
+ {n:'다과비(국내 회의)',k:['다과','간식','과자','음료'],c:[[['커피','카페','음료','간식'],['회의','모임','한국','국내']]],v:'cond',w:'출국 전 국내 회의에서 다과만 쓰면 1인 10,000원 이내입니다. 현지에서 사 먹는 커피·간식은 일비·식비로 충당합니다.',h:'회의비와 같은 증빙',s:'지침 p.18'},
+ {n:'현지 회의비·방문기관과의 식사·접대',k:['현지회의','접대','대접','사드려','사줘','사주','한턱','쏘'],c:[[['방문기관','연구소','기관','현지인','외국','담당자','파트너','초청','상대방','회사','기업','교수님들','사람들','연구원','관계자','랩'],['식사','밥','저녁','점심','회식','커피','회의','미팅','술','대접','먹']]],v:'no',w:'현지에서 쓰는 회의비는 지원하지 않습니다. 방문기관 관계자와 식사·회의를 하더라도 사업비로 결제할 수 없고, 내 몫은 식비 정액으로만 받습니다.',h:'방문기관이 식사를 제공하면 활동일지에 적어 식비를 줄입니다.',s:'Track 1 운영 기준'},
+ {n:'자문료·강사료·사례비·통역료',k:['자문','강사','강의료','사례','통역','번역','가이드비','수고비','인건비','출연료'],c:[[['돈','비용','드려','줘','지급','사례'],['교수','연구원','가이드','통역사','강연','발표자','현지인']]],v:'no',w:'사람에게 주는 사례성 경비는 Track 1에서 지급하지 않습니다. 실제 연수 제반경비만 지원합니다.',h:'방문기관·현지 인사도 마찬가지입니다.',s:'Track 1 운영 기준'},
+ {n:'기념품·선물',k:['기념품','선물','답례','기프트','굿즈','꽃','화환','감사표시'],v:'no',w:'기념품·선물비는 집행 제한 항목입니다(방문기관에 드리는 선물 포함).',h:'',s:'지침 p.19 주요 집행 제한 항목'},
+ {n:'관광·입장료·투어',k:['관광','입장료','투어','박물관','미술관','관람','유람선','자유일정','구경','놀러','여행지'],v:'no',w:'관광·자유일정 비용은 지원하지 않습니다. 전공과 연계된 기관 견학이라면 일정표에 근거(담당자·학습 내용)를 적고 결제 전에 문의하세요.',h:'관광으로 보이는 날은 일비·식비도 인정되지 않을 수 있습니다.',s:'지침 p.19, Track 1 운영 기준'},
+ {n:'쇼핑·팁',k:['쇼핑','팁','tip','면세','개인물품','옷'],v:'no',w:'개인 소비는 지원하지 않습니다.',h:'',s:''},
+ {n:'술(주류)',k:['술','맥주','와인','주류','소주','펍','pub','칵테일'],v:'no',w:'주류 구입 비용은 집행할 수 없습니다(국내 회의비 포함).',h:'',s:'지침 p.18, p.19'},
+ {n:'학회 등록비·학술대회 참석',k:['학회','학술대회','컨퍼런스','conference','등록비','포스터발표','심포지엄','워크숍참가'],v:'no',w:'Track 1은 학술대회 참석을 목적으로 하지 않아 학회 등록비와 학술대회 일정은 지원하지 않습니다.',h:'',s:'Track 1 운영 기준'},
+ {n:'인쇄비(연수 자료집·발표 책자)',k:['인쇄','책자','자료집','출력','제본','팜플렛','브로슈어','현수막','포스터'],v:'cond',w:'연수 관련 책자 등 사업 목적 인쇄물만, 팀별 예산 신청서에 넣고 예산 변경 승인 후 사용할 수 있습니다(운영비 › 일반수용비).',h:'견적서(100만원 이상은 비교 견적 추가), 카드영수증 또는 전자세금계산서(간이·수기 불가), 거래명세서, 검수 사진',s:'지침 p.18, p.40'},
+ {n:'소모품(필기구·명찰·파일 등)',k:['소모품','필기구','명찰','파일','문구','usb','건전지','소모성','노트','펜'],v:'cond',w:'현장학습·학술교류에 직접 쓰는 소모성 물품만, 예산 변경 승인 후 사용할 수 있습니다(운영비 › 일반수용비).',h:'견적서, 영수증 또는 전자세금계산서, 거래명세서, 검수 사진 · 인터넷 구매 포인트 반납',s:'지침 p.41, p.82'},
+ {n:'노트북·태블릿·장비 구매',k:['노트북','태블릿','아이패드','카메라','장비','기자재','모니터','드론','휴대폰','측정기','삼각대'],v:'no',w:'자산성 물품·집기비품은 Track 1 팀 예산으로 살 수 없습니다.',h:'',s:'지침 p.55, p.82'},
+ {n:'비자·입국허가 발급비',k:['비자','visa','esta','eta','etias','입국허가','여권'],v:'ask',w:'지침서에 따로 정해진 기준이 없어 개별 확인이 필요합니다.',h:'결제 전에 문의하세요.',s:''},
+ {n:'위탁 수하물 추가 요금',k:['수하물','캐리어','짐','초과','baggage','추가요금'],v:'ask',w:'연수 물품 때문인지 등 사유에 따라 판단해야 합니다.',h:'결제 전에 문의하세요.',s:''},
+ {n:'렌터카·주유·주차',k:['렌터카','렌트','주유','기름','톨게이트','통행료','주차'],v:'ask',w:'현지 교통은 원칙적으로 일비에 포함됩니다. 단체 이동 등 사정이 있으면 미리 확인하세요.',h:'결제 전에 문의하세요.',s:''},
+ {n:'세탁비·의약품·병원비',k:['세탁','빨래','약','의약품','병원','진료'],v:'no',w:'개인 생활비는 지원하지 않습니다. 아프면 여행자보험으로 처리합니다.',h:'',s:''},
+ {n:'인원·일정·방문기관 변경',k:['인원변경','일정변경','추가인원','빠지','교체','날짜바꾸','기관변경','한명더','한명빠'],v:'cond',w:'참여 인원 변경(추가·제외·교체)을 포함해 바뀌는 것은 무엇이든 먼저 교학팀에 알리고 연수계획 변경 신청서(서식 2)를 내야 합니다. 팀 신청 금액은 늘어나지 않습니다.',h:'승인 통보를 받은 뒤 예약·결제를 바꾸세요.',s:'Track 1 운영 기준'}
+];
+const QUICK=['공항에서 호텔까지 택시 타도 돼요?','방문기관 사람들이랑 저녁 먹어도 돼요?','현지 유심 사도 되나요?','출국 전 팀 회의 밥값','교수님께 드릴 기념품','학회 등록비','다른 도시로 기차 이동','비자 발급비','자료집 인쇄','항공권 취소하면?','한 명 빠지면 어떻게 해요?','호텔 1박 200달러'];
+const VL={ok:'가능',cond:'조건부 가능',no:'불가',ask:'문의 필요'};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const norm=s=>String(s||'').toLowerCase().replace(/[\s.,!?~·()'"’“”]/g,'');
+function card(r){return `<div class="card ${r.v}"><h3><span class="pill ${r.v}">${VL[r.v]}</span>${esc(r.n)}</h3><p>${esc(r.w)}</p>${r.h?`<p class="how">${esc(r.h)}</p>`:''}${r.s?`<p class="src">근거: ${esc(r.s)}</p>`:''}${r.v==='no'||r.v==='ask'?`<p class="contactline">${ASK}</p>`:''}</div>`}
+function score(r,t){let s=0;if(t.length>=2&&norm(r.n).includes(t))s+=4;
+  for(const k of r.k){const kk=norm(k);if(!kk)continue;if(t.includes(kk))s+=2+Math.min(kk.length,6)*.2;else if(t.length>=2&&t.length<=4&&kk.startsWith(t))s+=1}
+  for(const g of (r.c||[])){if(g.every(grp=>grp.some(w=>t.includes(norm(w)))))s+=7}
+  return s}
+function search(q){const t=norm(q);const box=$('#res');if(!t){box.innerHTML='';return}
+  const hit=R.map(r=>[r,score(r,t)]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);
+  if(!hit.length){box.innerHTML=`<div class="card ask"><h3><span class="pill ask">문의 필요</span>“${esc(q)}”</h3><p>목록에서 맞는 항목을 찾지 못했어요. 결제하기 전에 대학원교학팀에 먼저 확인해 주세요.</p><p class="contactline">${ASK}</p></div>`;return}
+  const top=hit[0][1];const show=hit.filter((x,i)=>i===0||(x[1]>=top*.5&&i<3)).map(x=>x[0]);
+  box.innerHTML=`<p class="sub">“${esc(q)}”에 가장 가까운 답${show.length>1?' (관련 항목 함께 표시)':''}</p>`+show.map(card).join('')}
+$('#quick').innerHTML=QUICK.map(w=>`<button type="button" data-q="${esc(w)}">${esc(w)}</button>`).join('');
+$('#quick').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;$('#q').value=b.dataset.q;search(b.dataset.q)});
+$('#q').addEventListener('input',e=>search(e.target.value));
+let VF='';
+function renderAll(){$('#vf').innerHTML=[['','전체'],['ok','가능'],['cond','조건부'],['no','불가'],['ask','문의']].map(([v,l])=>`<button type="button" data-vf="${v}" aria-pressed="${VF===v}">${l} ${v?R.filter(r=>r.v===v).length:R.length}</button>`).join('');
+  $('#all').innerHTML=R.filter(r=>!VF||r.v===VF).map(card).join('')}
+$('#vf').addEventListener('click',e=>{const b=e.target.closest('[data-vf]');if(!b)return;VF=b.dataset.vf;renderAll()});
+renderAll();
+
+/* ---------- 환율 ---------- */
+const DOW='일월화수목금토';
+const pd=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');return m?new Date(+m[1],+m[2]-1,+m[3]):null};
+const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const fmt=d=>`${d.getFullYear()}. ${d.getMonth()+1}. ${d.getDate()}.(${DOW[d.getDay()]})`;
+const fxv=e=>typeof e==='number'?{v:e,at:''}:e;
+const FXK=Object.keys(FX).sort();
+function fxFor(s){const d=pd(s);if(!d)return null;if(FX[s])return{d,...fxv(FX[s]),exact:true};
+  for(let i=1;i<=4;i++){const x=new Date(d);x.setDate(x.getDate()-i);const k=ymd(x);if(FX[k]&&(d.getDay()===0||d.getDay()===6||i<=1))return{d:x,...fxv(FX[k]),exact:false}}return null}
+function fxLatest(){const k=FXK[FXK.length-1];return k?{d:pd(k),...fxv(FX[k])}:null}
+let fxManual=false;
+function fxUpdate(){const s=$('#fxdate').value;const f=fxFor(s);const box=$('#fxinfo');const d=pd(s);
+  const L=fxLatest();const two=v=>v.toLocaleString('ko-KR',{minimumFractionDigits:2});
+  if(f){if(!fxManual)$('#rate').value=f.v;box.innerHTML=`<div class="fxline ok">${fmt(f.d)} 하나은행 고시환율(USD 현찰 살 때) <b>${two(f.v)}원</b>${f.at?` · ${esc(f.at.slice(11))} 기준`:''}${f.exact?'':' (신청일이 주말·휴일이라 직전 영업일 값)'}</div>`}
+  else{const fut=d&&L&&d>L.d;if(fut&&!fxManual)$('#rate').value=L.v;
+    box.innerHTML=`<div class="fxline cond">${d?fmt(d)+' 환율은 아직 없어요.':'날짜를 넣어 주세요.'} ${fut?`미래 날짜라 가장 최근 값(${fmt(L.d)} ${two(L.v)}원)으로 미리 계산했어요. 그날이 되면 자동으로 바뀝니다.`:'은행 고시환율 중 <b>현찰 살 때</b> 값을 직접 넣어 계산해 보세요.'} 실제 적용 환율은 교학팀이 출장 신청일 기준으로 확정합니다.</div>`}}
+$('#fxdate').addEventListener('input',()=>{fxManual=false;fxUpdate();calc()});
+$('#rate').addEventListener('input',()=>{fxManual=true});
+
+/* ---------- 계산기 ---------- */
+const RATE={stu:{na:{h:160,m:59,d:30},ga:{h:223,m:81,d:30}},asst:{na:{h:207,m:78,d:35},ga:{h:282,m:107,d:35}},assoc:{na:{h:207,m:78,d:35},ga:{h:282,m:107,d:35}}};
+const WHO={stu:'학생',asst:'교수(조교수)',assoc:'교수(부교수 이상)'};
+let who='stu',last=null;
+const won=n=>Math.round(n).toLocaleString('ko-KR');
+const num=id=>{const v=parseFloat($(id).value);return isFinite(v)&&v>0?v:0};
+function calc(){const fx=num('#rate');const notes=[];let state='ok';const r=RATE[who];
+  const nN=num('#nNa'),nG=num('#nGa'),hN=num('#hNa'),hG=num('#hGa'),dN=num('#dNa'),dG=num('#dGa');
+  const air=num('#air'),dom=num('#dom'),rail=num('#rail'),meals=num('#meals');
+  const uN=Math.min(hN,r.na.h),uG=Math.min(hG,r.ga.h);
+  if(nN&&hN>r.na.h){state='cond';notes.push(`‘나’ 등급 1박 ${hN}달러는 상한 ${r.na.h}달러를 넘습니다. 초과분 ${Math.round(hN-r.na.h)}달러×${nN}박은 지원되지 않으니 더 싼 숙소를 찾거나 예약 전에 문의하세요.`)}
+  if(nG&&hG>r.ga.h){state='cond';notes.push(`‘가’ 등급 1박 ${hG}달러는 상한 ${r.ga.h}달러를 넘습니다. 초과분은 지원되지 않습니다.`)}
+  if(nN&&!hN||nG&&!hG){state='cond';notes.push('숙박 박수를 넣었다면 1박 요금도 넣어 주세요.')}
+  const H=(uN*nN+uG*nG)*fx,D=(r.na.d*dN+r.ga.d*dG)*fx,M=(r.na.m*dN+r.ga.m*dG)*fx;const tot=air+H+D+M+dom+rail;
+  if(!fx){state='cond';notes.push('환율을 넣어 주세요.')}
+  if(meals>0)notes.push(`제공받는 식사 ${meals}회만큼 식비가 줄어듭니다. 줄어드는 금액은 정산할 때 교학팀이 반영하므로 아래 식비는 상한으로 보세요.`);
+  if(rail>0)notes.push('도시 간 이동은 일정표에 있는 구간만 실비로 정산합니다. 현지 시내 교통은 일비에 포함됩니다.');
+  if(who==='assoc')notes.push('부교수 이상은 지침상 비즈니스석이 가능하지만, 1인 4,000,000원 한도는 같습니다.');
+  if(dN+dG>nN+nG+2)notes.push('활동 날수가 숙박 박수보다 많이 큽니다. 일정표와 맞는지 확인하세요.');
+  const fxs=fx.toLocaleString('ko-KR');
+  const rows=[['항공료','실비',air],['숙박비',[nN?`나 US$${uN}${hN>r.na.h?`(상한 ${r.na.h})`:''}×${nN}박`:'',nG?`가 US$${uG}${hG>r.ga.h?`(상한 ${r.ga.h})`:''}×${nG}박`:''].filter(Boolean).join(' + ')+` × ${fxs}`,H],
+    ['일비',[dN?`나 US$${r.na.d}×${dN}일`:'',dG?`가 US$${r.ga.d}×${dG}일`:''].filter(Boolean).join(' + ')+` × ${fxs}`,D],
+    ['식비',[dN?`나 US$${r.na.m}×${dN}일`:'',dG?`가 US$${r.ga.m}×${dG}일`:''].filter(Boolean).join(' + ')+` × ${fxs}`,M],
+    ['국내 교통','실비',dom],['도시 간 이동','실비',rail]].filter(x=>x[2]>0||x[0]==='항공료');
+  $('#calcT').innerHTML=`<thead><tr><th>항목</th><th>산식(${esc(WHO[who])})</th><th class="r">금액(원)</th></tr></thead><tbody>${rows.map(x=>`<tr><td>${x[0]}</td><td>${esc(x[1])}</td><td class="r">${won(x[2])}</td></tr>`).join('')}</tbody><tfoot><tr><td colspan="2">1인 합계</td><td class="r">${won(tot)}</td></tr></tfoot>`;
+  const over=tot>4000000;if(over)state='no';const pct=Math.min(100,tot/4000000*100);
+  const head=over?`<strong>불가 · 1인 한도 4,000,000원을 ${won(tot-4000000)}원 넘습니다</strong><span>항공·숙박을 다시 알아보거나 날수를 줄여야 합니다. ${ASK}</span>`:state==='cond'?`<strong>한도 안이지만 확인할 것이 있어요 · 남은 금액 ${won(4000000-tot)}원</strong>`:`<strong>가능 · 1인 한도까지 ${won(4000000-tot)}원 남았어요</strong>`;
+  $('#verdict').innerHTML=`<div class="verdict ${state}">${head}<div class="bar ${over?'over':''}" role="img" aria-label="1인 한도 대비 ${Math.round(pct)}%"><span style="width:${pct}%"></span></div>${notes.length?`<ul class="notes">${notes.map(n=>`<li>${esc(n)}</li>`).join('')}</ul>`:''}<ul class="notes"><li>숙박·일비·식비는 실제 결제액과 활동일지 날수로 다시 계산해 지급합니다.</li></ul></div>`;
+  last={name:$('#pname').value.trim()||'팀원',who:WHO[who],air,H:Math.round(H),D:Math.round(D),M:Math.round(M),dom:dom+rail,tot:Math.round(tot)}}
+$('#who').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;who=b.dataset.v;document.querySelectorAll('#who button').forEach(x=>x.setAttribute('aria-pressed',x===b));calc()});
+['#rate','#nNa','#hNa','#nGa','#hGa','#dNa','#dGa','#air','#dom','#rail','#meals','#pname'].forEach(id=>$(id).addEventListener('input',calc));
+
+/* ---------- 팀 표 ---------- */
+let T=[];try{T=JSON.parse(localStorage.getItem('t1team')||'[]')||[]}catch(_){T=[]}
+const saveT=()=>{try{localStorage.setItem('t1team',JSON.stringify(T))}catch(_){}};
+try{const tv=localStorage.getItem('t1teamSel');if(tv!==null)$('#team').selectedIndex=+tv}catch(_){}
+function renderT(){const lim=+$('#team').value;const sum=k=>T.reduce((a,p)=>a+p[k],0);const tot=sum('tot');
+  $('#teamT').innerHTML=T.length?`<thead><tr><th>이름</th><th>구분</th><th class="r">항공</th><th class="r">숙박</th><th class="r">일비</th><th class="r">식비</th><th class="r">국내·이동</th><th class="r">계</th><th></th></tr></thead><tbody>${T.map((p,i)=>`<tr><td>${esc(p.name)}</td><td>${esc(p.who)}</td><td class="r">${won(p.air)}</td><td class="r">${won(p.H)}</td><td class="r">${won(p.D)}</td><td class="r">${won(p.M)}</td><td class="r">${won(p.dom)}</td><td class="r">${won(p.tot)}</td><td><button type="button" class="del" data-del="${i}">삭제</button></td></tr>`).join('')}</tbody><tfoot><tr><td colspan="2">팀 합계 ${T.length}명</td><td class="r">${won(sum('air'))}</td><td class="r">${won(sum('H'))}</td><td class="r">${won(sum('D'))}</td><td class="r">${won(sum('M'))}</td><td class="r">${won(sum('dom'))}</td><td class="r">${won(tot)}</td><td></td></tr></tfoot>`:`<tbody><tr><td class="sub">위에서 한 사람씩 계산한 뒤 ‘이 사람을 팀 표에 추가’를 누르면 여기에 쌓입니다.</td></tr></tbody>`;
+  const over=tot>lim;const ind=T.filter(p=>p.tot>4000000);
+  $('#tverdict').innerHTML=T.length?`<div class="verdict ${over||ind.length?'no':'ok'}"><strong>${over?`불가 · 팀 신청 금액 ${won(lim)}원을 ${won(tot-lim)}원 넘습니다`:`팀 신청 금액 ${won(lim)}원 중 ${won(tot)}원 · ${won(lim-tot)}원 남음`}</strong>${ind.length?`<span>1인 4,000,000원을 넘는 사람: ${ind.map(p=>esc(p.name)).join(', ')}</span>`:''}<div class="bar ${over?'over':''}"><span style="width:${Math.min(100,tot/lim*100)}%"></span></div><ul class="notes"><li>회의비·인쇄비·소모품비를 쓸 계획이면 그 금액까지 더해 팀 신청 금액 안에 들어와야 합니다(서식 4).</li></ul></div>`:''}
+$('#addp').addEventListener('click',()=>{calc();if(!last)return;T.push(last);saveT();renderT();const n=$('#pname');const m=/^(.*?)(\d+)$/.exec(n.value);n.value=m?m[1]+(+m[2]+1):n.value;calc()});
+$('#teamT').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;T.splice(+b.dataset.del,1);saveT();renderT()});
+$('#team').addEventListener('change',()=>{try{localStorage.setItem('t1teamSel',$('#team').selectedIndex)}catch(_){}renderT()});
+let clrArm=false;$('#clrt').addEventListener('click',()=>{if(!T.length)return;if(!clrArm){clrArm=true;$('#clrt').textContent='한 번 더 누르면 비워집니다';setTimeout(()=>{clrArm=false;$('#clrt').textContent='표 비우기'},3000);return}T=[];saveT();renderT();clrArm=false;$('#clrt').textContent='표 비우기'});
+$('#copyt').addEventListener('click',()=>{const lines=[['이름','구분','항공료','숙박비','일비','식비','국내·이동','계'].join('\t'),...T.map(p=>[p.name,p.who,p.air,p.H,p.D,p.M,p.dom,p.tot].join('\t'))].join('\n');
+  const b=$('#copyt');if(!navigator.clipboard){b.textContent='복사가 안 되는 환경이에요';return}navigator.clipboard.writeText(lines).then(()=>{b.textContent='복사됨 · 서식 3 표에 붙여넣기'},()=>{b.textContent='복사가 안 되는 환경이에요'})});
+
+/* ---------- 일정·마감 ---------- */
+const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const wkPrev=d=>{const x=new Date(d);while(x.getDay()===0||x.getDay()===6)x.setDate(x.getDate()-1);return x};
+const CUT=new Date(2027,1,5);
+function dates(){const dep=pd($('#dep').value),ret=pd($('#ret').value);const st=$('#steps'),vd=$('#dverdict');
+  if(!dep||!ret){st.innerHTML='';vd.innerHTML='';return}
+  if(ret<dep){st.innerHTML='';vd.innerHTML=`<div class="verdict cond"><strong>귀국일이 출국일보다 빠릅니다</strong></div>`;return}
+  const meet=wkPrev(add(dep,-28)),plan=wkPrev(add(dep,-21)),trip=wkPrev(add(dep,-14)),ins=wkPrev(add(dep,-7)),two=add(ret,14);const due=two<CUT?wkPrev(two):CUT;const len=Math.round((ret-dep)/864e5)+1;const left=Math.round((due-ret)/864e5);
+  if(ret>=CUT)vd.innerHTML=`<div class="verdict no"><strong>불가 · 이 일정으로는 2. 5.(금)까지 정산할 수 없습니다</strong><span>2. 5. 전에 귀국해 서류를 낼 수 있도록 일정을 바꾸고 연수계획 변경 신청서(서식 2)를 내야 합니다. ${ASK}</span></div>`;
+  else vd.innerHTML=`<div class="verdict ${left<5?'cond':'ok'}"><strong>${left<5?`귀국 후 ${left}일 안에 모두 내야 해요`:`귀국 후 ${left}일 안에 모두 내면 됩니다`}</strong><ul class="notes"><li>연수 ${len}일(숙박 ${Math.max(0,len-1)}박 기준). 일비·식비는 현지 활동일만큼 받습니다.</li><li>마감은 귀국 다음 날부터 2주 이내이면서, 늦어도 2027. 2. 5.(금)입니다(주말이면 직전 평일).</li>${left<5?'<li>현지에서 영수증·활동일지·보고서 초안을 미리 정리해 두세요.</li>':''}</ul></div>`;
+  const S=[[meet,'국내 사전모임 (출국 4주 전 무렵)','사전교육·역할 분담 · 회의비는 예산 변경 승인 후 사용(회의록·사진·자필 서명)'],
+    [plan,'계획 확정 제출 (출국 3주 전)','확정 일정표 · 팀별 연수경비 산출내역서(서식 3) · 팀별 예산 신청서(서식 4) · 방문기관 수용 확인(메일 회신 등)'],
+    [trip,'출장 신청·결재 (출국 2주 전)','교수: 출장명령 · 학생: 국외출장 신청서(재학생용, 서식 1) — 이 날 고시환율(현찰 살 때)로 경비 확정'],
+    [ins,'결제·보험 (출국 1주 전까지)','항공·숙소 e나라도움 카드 결제(취소 수수료 본인 부담) · 여행자보험 가입 후 보험증서 제출'],
+    [dep,'출국 · 현지 연수','일일 활동일지(사진 포함) 매일 작성 · 영수증·인보이스·탑승권 보관 · 바뀌는 것이 생기면 바로 교학팀 연락'],
+    [ret,'귀국','탑승권·영수증 정리 시작'],
+    [due,'정산 서류 제출 마감','출장 보고서·출장비 산출내역 · 국외여비 지급 신청서 · 항목별 증빙(운임→숙박→기타 순) · 팀 결과보고서 · 후속 협력계획서 · 활동 영상']];
+  const today=new Date();today.setHours(0,0,0,0);
+  st.innerHTML=S.map(([d,w,docs],i)=>`<li class="${i===6?'hot':''}"><b>${fmt(d)}${d<today&&i<4?' · 지남':''}</b><span class="what">${esc(w)}</span><span class="docs">${esc(docs)}</span></li>`).join('');
+  if($('#fxdate').value!==ymd(trip)){$('#fxdate').value=ymd(trip);fxManual=false;fxUpdate();calc()}}
+['#dep','#ret'].forEach(id=>$(id).addEventListener('input',dates));
+
+/* ---------- 시작 ---------- */
+{const L=fxLatest();$('#fxchip').innerHTML=L?`오늘 기준 환율 <b>${L.v.toLocaleString('ko-KR',{minimumFractionDigits:2})}</b> · ${fmt(L.d)}`:'환율 업데이트 대기'}
+fxUpdate();calc();renderT();dates();
+/* 저장소의 fx.json이 있으면 환율 표에 합침 */
+fetch('fx.json',{cache:'no-store'}).then(r=>r.ok?r.json():{}).then(j=>{if(!j||typeof j!=='object')return;Object.assign(FX,j);FXK.splice(0,FXK.length,...Object.keys(FX).sort());const L=fxLatest();if(L)$('#fxchip').innerHTML=`오늘 기준 환율 <b>${L.v.toLocaleString('ko-KR',{minimumFractionDigits:2})}</b> · ${fmt(L.d)}`;fxUpdate();calc()}).catch(()=>{});
+const V=['check','calc','dates'];
+function show(v){if(!V.includes(v))v='check';V.forEach(x=>{$('#v-'+x).hidden=x!==v;$('#tab-'+x).setAttribute('aria-selected',x===v)})}
+document.querySelector('nav.tabs').addEventListener('click',e=>{const b=e.target.closest('[data-view]');if(!b)return;show(b.dataset.view);try{history.replaceState(null,'','#'+b.dataset.view)}catch(_){location.hash=b.dataset.view}});
+window.addEventListener('hashchange',()=>show(location.hash.slice(1)));show(location.hash.slice(1));
+$('#copytel').addEventListener('click',()=>{const t='062-230-6416';const sel=()=>{const r=document.createRange();r.selectNodeContents($('#tel'));const s=getSelection();s.removeAllRanges();s.addRange(r)};if(!navigator.clipboard){sel();return}navigator.clipboard.writeText(t).then(()=>{$('#copytel').textContent='복사됨'},sel)});
+})();
+</script>
+</body>
+</html>
