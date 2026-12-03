@@ -15,20 +15,39 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: 환율 조회 및 fx.json 갱신
+      - name: 하나은행 고시환율 조회 및 fx.json 갱신
         run: |
           python3 - <<'EOF'
-          import json, os, urllib.request
+          import json, os, re, urllib.request, urllib.parse, datetime
 
-          # 하나은행 고시환율(네이버·업비트 등이 쓰는 두나무 공개 API, provider=하나은행)
-          URL = "https://quotation-api-cdn.dunamu.com/v1/forex/recent?codes=FRX.KRWUSD"
-          req = urllib.request.Request(URL, headers={"User-Agent": "Mozilla/5.0"})
-          data = json.load(urllib.request.urlopen(req, timeout=30))[0]
+          # 하나은행 환율조회 공식 엔드포인트 (현재 최종 고시)
+          kst = datetime.datetime.utcnow() + datetime.timedelta(hours=9)
+          form = urllib.parse.urlencode({
+              "ajax": "true", "curCd": "",
+              "tmpInqStrDt": kst.strftime("%Y.%m.%d"),
+              "pbldDvCd": "3", "pbldSqn": "", "hid_key_data": "",
+              "inqStrDt": kst.strftime("%Y%m%d"),
+              "inqKindCd": "1", "hid_enc_data": "",
+              "requestTarget": "searchContentDiv",
+          }).encode()
+          req = urllib.request.Request(
+              "https://www.kebhana.com/cms/rate/wpfxd651_01i_01.do", data=form,
+              headers={"User-Agent": "Mozilla/5.0",
+                       "Referer": "https://www.kebhana.com/cont/mall/mall15/mall1501/index.jsp"})
+          html = urllib.request.urlopen(req, timeout=30).read().decode("utf-8", "ignore")
 
-          assert data.get("provider", "하나은행") and data.get("currencyCode") == "USD"
-          v = round(float(data["cashBuyingPrice"]), 2)   # 현찰 살 때
-          d = str(data["date"])[:10]                      # YYYY-MM-DD (주말·휴일엔 직전 영업일 날짜)
-          t = str(data.get("time", ""))[:5]               # HH:MM
+          # 고시일시 (주말·휴일이면 직전 영업일 날짜가 나옴)
+          i = html.find("고시일시")
+          m = re.search(r"(\d{4})년(\d{2})월(\d{2})일\D*?(\d{2})시(\d{2})분", html[i:i + 500])
+          qd = f"{m.group(1)}-{m.group(2)}-{m.group(3)}"
+          qt = f"{m.group(4)}:{m.group(5)}"
+
+          # USD 행의 첫 번째 값 = 현찰 사실 때 환율
+          row = re.search(r"미국\s*USD(.*?)</tr>", html, re.S).group(1)
+          tds = [re.sub(r"<[^>]+>|[\s,]", "", t)
+                 for t in re.findall(r"<td[^>]*>(.*?)</td>", row, re.S)]
+          v = round(float(tds[0]), 2)
+          assert 800 < v < 3000, f"환율 값 이상: {v}"
 
           fx = {}
           if os.path.exists("fx.json"):
@@ -38,13 +57,12 @@ jobs:
               except Exception:
                   fx = {}
 
-          fx[d] = {"v": v, "at": f"{d} {t}".strip()}
-          # 최근 400개만 유지
-          fx = dict(sorted(fx.items())[-400:])
+          fx[qd] = {"v": v, "at": f"{qd} {qt}"}
+          fx = dict(sorted(fx.items())[-400:])   # 최근 400개만 유지
 
           with open("fx.json", "w", encoding="utf-8") as f:
               json.dump(fx, f, ensure_ascii=False, indent=1)
-          print(f"updated: {d} = {v}")
+          print(f"updated: {qd} {qt} = {v}")
           EOF
 
       - name: 변경 시 커밋
