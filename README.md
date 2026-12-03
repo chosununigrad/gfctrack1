@@ -1,3 +1,4 @@
+[README.md](https://github.com/user-attachments/files/35805788/README.md)
 # MECA Global Field Challenge · Track 1 학생용 도구
 
 정적 HTML 두 장입니다. GitHub Pages에 그대로 올리면 동작합니다(서버·DB 없음).
