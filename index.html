@@ -31,6 +31,31 @@ header{display:flex;flex-direction:column;gap:6px}
 h1{font-size:26px;line-height:1.3;margin:0;text-wrap:balance}
 .lead{margin:0;color:var(--soft);max-width:62ch}
 .limits{display:flex;flex-wrap:wrap;gap:8px}
+.go{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media (max-width:980px){.go{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.go{grid-template-columns:1fr}}
+.go a{display:flex;flex-direction:column;gap:6px;text-decoration:none;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;border-left:5px solid var(--accent)}
+.go a b{font-size:17px}.go a span{font-size:14px;color:var(--soft)}.go a em{font-style:normal;font-weight:700;color:var(--accent);font-size:14px}
+.go a:hover{background:var(--accent-soft)}
+.dl{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media (max-width:640px){.dl{grid-template-columns:1fr}}
+.dl a{display:grid;grid-template-columns:1fr auto;gap:2px 10px;text-decoration:none;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg)}
+.dl a b{font-size:14.5px}.dl a span{grid-column:1;font-size:12.5px;color:var(--mute)}.dl a em{grid-row:1/3;grid-column:2;align-self:center;font-style:normal;font-size:12px;font-weight:700;color:var(--accent);border:1px solid var(--accent);border-radius:6px;padding:2px 8px}
+.dlall{display:inline-flex;align-items:center;gap:8px;text-decoration:none;font-weight:700;background:var(--accent);color:#fff;border-radius:10px;padding:10px 16px;align-self:flex-start}
+.rv{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px;font-size:14.5px}
+.rv li b{color:var(--ink)}
+.evg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media (max-width:760px){.evg{grid-template-columns:1fr}}
+.ev{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--bg)}
+.ev h3{margin:0;font-size:15.5px;color:var(--ink)}.ev .src{margin:2px 0 6px;font-size:12.5px;color:var(--mute)}
+.ev ol{margin:0;padding-left:20px;font-size:14px;display:flex;flex-direction:column;gap:3px}
+#v-ev>h3{margin:6px 0 0;font-size:16px;color:var(--accent)}
+.must ul{margin:6px 0 4px;padding-left:18px;font-weight:500}.must .mnote{font-size:13px;font-weight:500}
+#v-rv h3{margin:6px 0 0;font-size:16px;color:var(--accent)}
+.subm{background:var(--accent);color:#fff!important;border-radius:8px;padding:4px 10px!important;font-weight:700}
+.must a.sub-go{color:inherit;font-weight:700}
+.must{background:var(--no-bg);color:var(--no);border-radius:10px;padding:10px 14px;font-weight:600;font-size:14.5px;margin:0}
+
 .chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:4px 12px;font-size:13px;color:var(--soft)}
 .chip b{color:var(--ink);font-family:var(--f-num);font-weight:600}
 nav.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);overflow-x:auto}
@@ -123,7 +148,7 @@ body{margin:0}
 .topbar .in{max-width:var(--w);margin:0 auto;padding-block:12px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .topbar .brand{font-weight:700;font-size:14px;letter-spacing:.02em;display:flex;align-items:center;gap:10px}
 .topbar .brand i{display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--accent)}
-.topbar nav{display:flex;gap:4px}
+.topbar nav{display:flex;gap:4px;flex-wrap:wrap}.topbar nav a.subm{opacity:1;border-radius:999px}
 .topbar nav a{color:inherit;text-decoration:none;font-size:14px;font-weight:600;padding:6px 12px;border-radius:999px;opacity:.75}
 .topbar nav a[aria-current="page"]{background:var(--bg);color:var(--ink);opacity:1}
 .topbar nav a:hover{opacity:1}
@@ -138,7 +163,7 @@ h1{font-size:28px;letter-spacing:-.01em}
 </style>
 </head>
 <body>
-<div class="topbar"><div class="in"><span class="brand"><i></i>MECA Global Field Challenge · Track 1</span><nav aria-label="페이지"><a href="index.html" aria-current="page">경비 확인</a><a href="forms.html">서식 작성 도우미</a></nav></div></div>
+<div class="topbar"><div class="in"><span class="brand"><i></i>MECA Global Field Challenge · Track 1</span><nav aria-label="페이지"><a href="index.html" aria-current="page">경비 확인</a><a href="forms.html">서식 작성 도우미</a><a href="#v-ev">증빙서류</a><a href="#v-dl">양식 내려받기</a><a class="subm" href="https://forms.cloud.microsoft/r/ZQ8npJsAi2" target="_blank" rel="noopener">서류 제출 ↗</a></nav></div></div>
 <div class="wrap">
   <header>
     <h1>이 경비, 쓸 수 있을까요?</h1>
@@ -151,6 +176,12 @@ h1{font-size:28px;letter-spacing:-.01em}
       <span class="chip" id="fxchip"></span>
     </div>
   </header>
+  <div class="go">
+    <a href="forms.html"><em>바로가기 →</em><b>서식 작성 도우미</b><span>공통 정보·팀원만 넣으면 서식 1~4·첨부 7·첨부 10이 채워지고, 한글 파일로 받거나 PDF로 저장할 수 있어요.</span></a>
+    <a href="#v-dl"><em>내려받기 ↓</em><b>빈 양식(한글) 14종</b><span>동의서·서약서·서식 1~4·활동일지·결과보고서·검수증·회의록 등 모든 양식을 한 번에 받을 수 있어요.</span></a>
+    <a href="#v-ev"><em>꼭 확인 ↓</em><b>증빙서류 체크리스트</b><span>인쇄비·소모품·회의비·항공·숙박·일비 등 항목별로 내야 할 서류예요. 신분증·통장 사본은 학생·교수 모두 필수예요.</span></a>
+    <a href="#v-rv"><em>꼭 읽기 ↓</em><b>계획서 공통 검토 의견</b><span>선정팀 계획서에서 공통으로 나온 보완 사항이에요. 방문기관 없는 날은 일비·식비가 나오지 않아요.</span></a>
+  </div>
 
   <nav class="tabs" role="tablist" aria-label="도구 선택">
     <button role="tab" id="tab-check" aria-controls="v-check" aria-selected="true" data-view="check">쓸 수 있나요?</button>
@@ -259,6 +290,49 @@ h1{font-size:28px;letter-spacing:-.01em}
     <ol class="steps" id="steps"></ol>
   </section>
 
+
+
+  <section class="panel" id="v-ev" aria-labelledby="ev-h">
+    <h2 id="ev-h">항목별 증빙서류 체크리스트</h2>
+    <p class="sub">「RISE 사업비 집행 및 관리 매뉴얼(4차 개정)」 2-2. 필수 지출증빙서류(p.40~47) 기준입니다. 번호 순서대로 붙여 주세요.</p>
+    <div class="must"><b>필수 제출 서류</b><ul><li><b>학생·교수 모두</b> 신분증 사본, 본인 명의 통장 사본 — 일비·식비를 계좌이체로 지급하기 때문</li><li><b>학생·교수 모두</b> 일일 활동일지(첨부 7) — 현지 일정 날짜별 1장, 사진 1장 이상. 빠진 날은 일비·식비 미지급</li><li><b>팀</b> 팀 활동 영상 — 결과보고 필수, 없으면 결과보고 미완료</li></ul><span class="mnote">서류는 <a class="sub-go" href="https://forms.cloud.microsoft/r/ZQ8npJsAi2" target="_blank" rel="noopener">제출 폼(Microsoft Forms)</a>으로 내세요. 이 사이트에는 아무 파일도 올라가지 않습니다.</span></div>
+    <div class="evg"><div class="ev"><h3>인쇄비</h3><p class="src">일반수용비 · 지침 p.40</p><ol><li>(카드)영수증 또는 전자(세금)계산서 — 간이 영수증·수기 계산서는 집행 불가</li><li>거래명세서</li><li>견적서 — 100만원 이상이면 다른 업체 견적서 1부 이상 추가</li><li>검수·인수증(증빙 사진 포함) — 별첨 1 양식</li><li>(전자(세금)계산서인 경우) 통장 사본 및 사업자등록증</li><li>사업 시행 원안 및 결과보고 원안(결과보고서 포함)</li></ol></div><div class="ev"><h3>소모품(300만원 미만)</h3><p class="src">재료비 증빙 기준 · 지침 p.41</p><ol><li>(카드)영수증 또는 전자(세금)계산서 — 간이 영수증·수기 계산서는 집행 불가</li><li>거래명세서</li><li>견적서 — 100만원 이상이면 다른 업체 견적서 1부 이상 추가</li><li>(해당 시) 포인트 적립금 반납 확인 자료 — 인터넷 구매로 포인트가 자동 적립된 경우</li><li>검수·인수증(증빙 사진 포함) — 별첨 1 양식</li><li>(전자(세금)계산서인 경우) 통장 사본 및 사업자등록증</li><li>사업 시행 원안 및 결과보고 원안(결과보고서 포함)</li></ol></div><div class="ev"><h3>회의비 — 식대</h3><p class="src">출국 전 국내 회의 · 지침 p.45~46</p><ol><li>(카드)영수증 또는 전자(세금)계산서 — 온라인·배달 주문이면 배달전표 필수</li><li>회의록(회의 시간·장소 필수, 회의 사진 포함) — 별첨 회의록 양식</li><li>참석자 명단(방명록) — 참석자 서명 필수, RNDS 자동생성 전자서명 불인정</li><li>회의 개최 원안 및 결과보고 또는 사업 원안 및 결과보고(결과보고 내 사진·서명록 포함)</li></ol></div><div class="ev"><h3>회의비 — 다과비</h3><p class="src">출국 전 국내 회의 · 지침 p.46</p><ol><li>(카드)영수증 또는 전자(세금)계산서 — 온라인·배달 주문이면 배달전표 필수</li><li>거래명세서 — 단가·품목·수량이 보이는 지류 영수증으로 대체 가능</li><li>회의록(회의 시간·장소 필수, 회의 사진 포함)</li><li>참석자 명단(방명록) — 참석자 서명 필수, 전자서명 불인정</li><li>회의 개최 원안 및 결과보고 또는 사업 원안 및 결과보고</li></ol></div><div class="ev"><h3>국외여비 — 항공료</h3><p class="src">지침 p.47</p><ol><li>출장명령서(재학생은 출장신청서 — 서식 1)</li><li>영수증 또는 카드매출전표</li><li>e-ticket 예약확인증(확정서)</li><li>출장 결과보고 공문 및 출장 결과보고서</li></ol></div><div class="ev"><h3>국외여비 — 숙박비</h3><p class="src">지침 p.47</p><ol><li>출장명령서 및 출장보고서</li><li>영수증 또는 카드매출전표</li><li>인보이스</li><li>출장 결과보고 공문 및 출장 결과보고서</li></ol></div><div class="ev"><h3>국내 구간 교통비(광주↔공항)</h3><p class="src">국내 여비 교통비 · 지침 p.46</p><ol><li>카드 영수증</li><li>출장명령서(재학생은 출장신청서)</li><li>영수증 또는 카드매출전표</li><li>실물 또는 온라인 탑승권(승차권)</li><li>출장 결과보고 공문 및 출장 결과보고서</li></ol></div><div class="ev"><h3>일비·식비(개인 계좌 지급)</h3><p class="src">학생·교수 모두 · Track 1 운영 기준</p><ol><li>국외여비 지급 신청서(첨부 10)와 출장비 산출내역</li><li>일일 활동일지(첨부 7) — 학생·교수 모두, 날짜별 1장·사진 1장 이상</li><li>신분증 사본·본인 명의 통장 사본 — 학생·교수 모두(계좌이체용)</li><li>적용 환율 캡처(출장 신청 시점 고시환율, 현찰 살 때)</li><li>출입국사실증명원 또는 여권 사본(출입국 기록 면)</li></ol></div></div>
+    <h3>공통으로 지킬 것</h3>
+    <ul class="rv"><li>증빙은 사업 시행 원안부터 시행 순서(시간순)대로 붙입니다(지침 p.39).</li><li>여비 증빙은 운임(교통비) → 숙박비 → 기타(영수증·사진) 순서로 붙이고, PDF 파일 1개로 합쳐 냅니다(지침 p.46).</li><li>거래명세서·견적서 금액 합계가 맞지 않거나, 화질이 낮아 읽기 어렵거나, 서류 순서가 바뀌거나 빠지면 반려됩니다(지침 p.39).</li><li>여기 없는 증빙이 필요해 보이면 결제 전에 교학팀에 먼저 물어보세요(지침 p.39).</li></ul>
+  </section>
+  <section class="panel" id="v-rv" aria-labelledby="rv-h">
+    <h2 id="rv-h">계획서 공통 검토 의견</h2>
+    <p class="sub">선정팀 계획서를 검토하며 공통으로 나온 보완 사항입니다. 제출 전에 우리 팀 계획서도 확인해 주세요.</p>
+    <div class="must"><b>필수 제출 서류</b><ul><li><b>학생·교수 모두</b> 신분증 사본, 본인 명의 통장 사본 — 일비·식비를 계좌이체로 지급하기 때문</li><li><b>학생·교수 모두</b> 일일 활동일지(첨부 7) — 현지 일정 날짜별 1장, 사진 1장 이상. 빠진 날은 일비·식비 미지급</li><li><b>팀</b> 팀 활동 영상 — 결과보고 필수, 없으면 결과보고 미완료</li></ul><span class="mnote">서류는 <a class="sub-go" href="https://forms.cloud.microsoft/r/ZQ8npJsAi2" target="_blank" rel="noopener">제출 폼(Microsoft Forms)</a>으로 내세요. 이 사이트에는 아무 파일도 올라가지 않습니다.</span></div>
+    <h3>일정·내용</h3>
+    <ol class="rv">
+      <li><b>날짜별 일정</b> — 기간별로 묶지 말고 광주 출발일부터 도착일까지 날짜별 오전·오후 활동, 장소, 담당자를 적습니다.</li>
+      <li><b>방문기관 없는 날</b> — 방문기관 일정 없이 박물관·관광지·구시가지 등만 가는 날은 그날 일비·식비를 지급하지 않습니다.</li>
+      <li><b>빈 날(주말 등)</b> — 활동이 없는 날은 일비·식비를 지급하지 않습니다. 실제 활동(데이터 정리·자체 실습 등)이 있으면 장소·내용을 적습니다.</li>
+      <li><b>‘자체 세미나’</b> — 방문기관 일정이 아니므로 활동 내용·장소를 구체적으로 적고, 현지 회의비는 지원하지 않습니다.</li>
+      <li><b>수용 확인</b> — 방문기관마다 수용 확인 자료(이메일 회신 등)를 첨부합니다.</li>
+      <li><b>역할·분야</b> — 팀원별 역할·관찰 과제와 전공 연계 학습 목표를 적고, MECA 분야 표시가 주제와 맞는지 확인합니다.</li>
+      <li><b>참여 인원</b> — 신청서 명단 기준으로 통일하고(수료생 등 재학 여부는 교학팀 확인), 바뀌면 먼저 알리고 서식 2를 냅니다.</li>
+      <li><b>일정 마감</b> — 2027. 2. 5.(금)까지 정산 서류와 활동 영상을 낼 수 있도록 귀국 일정을 잡습니다.</li>
+    </ol>
+    <h3>경비 산출</h3>
+    <ol class="rv">
+      <li><b>숙박비</b> — 객실 요금 × 객실 수가 아니라 1인 1박 상한(학생 160·교수 207달러, 가 등급 223·282달러) × 인원 × 박수로 계산합니다. 2인 1실은 객실 요금 ÷ 인원이 상한 이내인지 확인합니다.</li>
+      <li><b>할인정액 아님</b> — 숙박비는 e나라도움 카드 실비 결제가 원칙이라, 계획서는 상한 이내 예상 실제 요금으로 적습니다.</li>
+      <li><b>일비·식비</b> — 현지 식당 가격이 아니라 지침 단가 × 인원 × 일수(광주 출발~도착, 12시 기준 0.5일)로 계산하고, 일비도 빠뜨리지 않습니다.</li>
+      <li><b>현지 교통비</b> — 공항↔숙소, 숙소↔기관 교통은 일비에 포함되어 따로 넣을 수 없습니다. 공항이 없는 도시로 가는 도시 간 철도·버스 운임만 실비로 넣습니다.</li>
+      <li><b>국내 구간</b> — 광주↔인천공항 교통비(실비)를 넣습니다.</li>
+      <li><b>여행자보험</b> — 자부담이라 사업비로 넣을 수 없습니다. 출국 1주일 전 보험증서를 냅니다.</li>
+      <li><b>합계</b> — 세부내역과 금액란을 맞추고, 합계는 신청서 금액 이내(증액 불가), 1인 4,000,000원 이내로 합니다.</li>
+      <li><b>환율</b> — 출장 신청 시점 고시환율(현찰 살 때)을 적용합니다.</li>
+    </ol>
+  </section>
+  <section class="panel" id="v-dl" aria-labelledby="dl-h">
+    <h2 id="dl-h">빈 양식 내려받기(한글)</h2>
+    <p class="sub">눌러서 받은 뒤 한글에서 바로 쓰세요. 서식 1~4·첨부 7·첨부 10은 <a href="forms.html">서식 작성 도우미</a>에서 내용을 채워서 받을 수도 있어요.</p>
+    <a class="dlall" href="downloads/Track1_서식_전체.zip" download>전체 한 번에 받기(zip, 14종)</a>
+    <ul class="dl"><li><a href="downloads/00_제출서류_한눈에(안내).hwpx" download><b>제출 서류 한눈에(안내)</b><span>—</span><em>한글</em></a></li><li><a href="downloads/01_첨부2_개인정보_수집이용_제3자제공_동의서.hwpx" download><b>첨부 2 개인정보 동의서</b><span>참여자 전원 · 계획 확정 전</span><em>한글</em></a></li><li><a href="downloads/02_첨부5_참가자_서약서.hwpx" download><b>첨부 5 참가자 서약서</b><span>참여 학생 전원 · 계획 확정 전</span><em>한글</em></a></li><li><a href="downloads/03_서식1_국외출장_신청서(재학생용).hwpx" download><b>서식 1 국외출장 신청서(재학생용)</b><span>학생 각자 · 출국 2주 전</span><em>한글</em></a></li><li><a href="downloads/04_서식2_연수계획_변경_신청서.hwpx" download><b>서식 2 연수계획 변경 신청서</b><span>팀 · 바꾸기 전</span><em>한글</em></a></li><li><a href="downloads/05_서식3_팀별_연수경비_산출내역서.hwpx" download><b>서식 3 팀별 연수경비 산출내역서</b><span>팀 · 출국 3주 전</span><em>한글</em></a></li><li><a href="downloads/06_서식4_팀별_예산_신청서.hwpx" download><b>서식 4 팀별 예산 신청서</b><span>팀 · 출국 3주 전</span><em>한글</em></a></li><li><a href="downloads/07_첨부7_일일_활동일지.hwpx" download><b>첨부 7 일일 활동일지</b><span>학생·교수 각자 · 현지에서 매일</span><em>한글</em></a></li><li><a href="downloads/08_첨부10_국외여비_지급_신청서.hwpx" download><b>첨부 10 국외여비 지급 신청서</b><span>학생 각자 · 귀국 후 2주 안 · 신분증·통장 사본 함께</span><em>한글</em></a></li><li><a href="downloads/09_첨부8_팀_결과보고서.hwpx" download><b>첨부 8 팀 결과보고서</b><span>팀 · 귀국 후 2주 안</span><em>한글</em></a></li><li><a href="downloads/10_첨부9_후속_협력계획서.hwpx" download><b>첨부 9 후속 협력계획서</b><span>팀 · 귀국 후 2주 안</span><em>한글</em></a></li><li><a href="downloads/11_별첨1_검수_및_인수증.hwpx" download><b>별첨 1 검수 및 인수증</b><span>인쇄물·소모품 산 팀</span><em>한글</em></a></li><li><a href="downloads/12_별첨_회의록.hwpx" download><b>별첨 회의록</b><span>출국 전 회의한 팀</span><em>한글</em></a></li><li><a href="downloads/13_참고_관련_지침_발췌.hwpx" download><b>참고 관련 지침 발췌</b><span>—</span><em>한글</em></a></li></ul>
+  </section>
   <p class="fine">안내용 페이지입니다. 환율은 하나은행(구 외환은행) 고시 USD 현찰 살 때 값을 영업일마다 자동으로 가져옵니다. 기준: 「RISE 사업비 집행 및 관리 매뉴얼(4차 개정)」 국외 출장 여비 지급표(p.57)·등급표(p.58)·회의비(p.18, p.52)·필수 증빙(p.40~47)·집행 제한 항목(p.19)과 Track 1 운영 기준. 최종 판단은 대학원교학팀이 합니다.</p>
 
   <footer class="contact" aria-label="문의처">
@@ -278,7 +352,7 @@ const R=[
  {n:'비즈니스석·좌석 업그레이드',k:['비즈니스','business','업그레이드','프리미엄','좌석지정','좌석 지정','비상구'],v:'cond',w:'비즈니스석은 부교수 이상만 지침상 가능합니다. 학생·조교수는 이코노미이며, 유료 좌석 지정·업그레이드 비용은 지원하지 않습니다. 어느 경우든 1인 4,000,000원을 넘을 수 없습니다.',h:'',s:'지침 p.57'},
  {n:'숙박비',k:['숙박','호텔','숙소','에어비앤비','airbnb','게스트하우스','호스텔','방','객실'],v:'cond',w:'1박 상한 안에서 실제 결제액만 지원합니다. 학생 나 160·가 223달러, 교수 나 207·가 282달러(1인 기준). 2인 1실이면 객실 요금을 인원으로 나눠 상한과 비교합니다.',h:'e나라도움 카드 결제 · 영수증/카드전표, 인보이스 · 상한을 넘는 숙소는 예약 전에 문의',s:'지침 p.47, p.57'},
  {n:'숙박 할인정액(영수증이 없을 때)',k:['할인정액','영수증없','영수증 없','숙박영수증'],v:'cond',w:'숙박비 내역을 확인할 수 없을 때만 상한의 85%를 정액으로 지급할 수 있고, 같은 출장에서 실비와 섞을 수 없습니다.',h:'미리 교학팀과 상의하세요.',s:'지침 p.59 제18조의2'},
- {n:'일비',k:['일비','일당'],v:'ok',w:'학생 30달러, 교수 35달러 × 일수. 광주 출발일부터 광주 도착일까지 모두 세고, 출발 시각이 12시 이후면 첫날, 도착 시각이 12시 전이면 마지막 날은 0.5일입니다(예: 6박 8일, 14시 출발·10시 도착 → 7일). 현지 교통·통신·공항세가 여기에 포함됩니다.',h:'귀국 후 개인 계좌로 지급 · 일일 활동일지(사진 포함) 필수',s:'지침 p.57'},
+ {n:'일비',k:['일비','일당'],v:'ok',w:'학생 30달러, 교수 35달러 × 일수. 광주 출발일부터 광주 도착일까지 모두 세고, 출발 시각이 12시 이후면 첫날, 도착 시각이 12시 전이면 마지막 날은 0.5일입니다(예: 6박 8일, 14시 출발·10시 도착 → 7일). 현지 교통·통신·공항세가 여기에 포함됩니다.',h:'귀국 후 개인 계좌로 지급 · 학생·교수 모두 일일 활동일지(사진 포함), 신분증·통장 사본 필수',s:'지침 p.57'},
  {n:'식비',k:['식비','밥','식사','점심','저녁','아침','레스토랑','식당','사먹','먹어'],v:'ok',w:'학생 나 59·가 81달러, 교수 나 78·가 107달러 × 일수(일비와 같은 방식)의 정액입니다. 항공·숙소·방문기관에서 식사를 제공받으면 1회에 1일 식비의 1/3씩 줄어듭니다. 내가 먹는 밥값은 영수증 없이 이 정액으로 받습니다.',h:'귀국 후 개인 계좌로 지급 · 활동일지에 제공받은 식사를 적기',s:'지침 p.57'},
  {n:'현지 교통비(택시·지하철·버스)',k:['택시','지하철','버스','우버','uber','그랩','grab','볼트','트램','교통카드','오이스터','현지교통','공항철도','공항버스','셔틀','메트로'],c:[[['택시','버스','지하철','우버','그랩','트램','메트로'],['공항','호텔','숙소','타','이동','기관']]],v:'no',w:'현지 교통비(공항↔숙소 포함)는 일비에 포함되어 있어 따로 지급하지 않습니다.',h:'일비로 충당하세요.',s:'지침 p.57 일비 포함 항목'},
  {n:'도시 간 이동(기차·고속버스)',k:['기차','철도','ktx','유로스타','고속버스','도시간','신칸센','렌페','ice','열차'],c:[[['다른도시','타도시','도시로','도시까지','근교'],['이동','가','기차','버스']]],v:'cond',w:'공항이 있는 도시 밖으로 이동하는 도시 간 운임은 실비로 정산할 수 있습니다. 일정표에 이동 구간이 있어야 합니다.',h:'가능하면 e나라도움 카드 결제 · 승차권, 영수증 · 처음이면 결제 전에 문의',s:'Track 1 운영 기준'},
@@ -288,17 +362,26 @@ const R=[
  {n:'여행자보험',k:['보험','여행자보험'],v:'no',w:'사업비로 지원하지 않습니다(자부담). 다만 가입은 필수입니다.',h:'출국 1주일 전까지 보험증서를 교학팀에 제출',s:'Track 1 운영 기준'},
  {n:'취소·변경 수수료',k:['취소','환불','수수료','위약금','노쇼','날짜변경','일정변경'],v:'no',w:'한 번 결제한 뒤 생기는 취소·변경 수수료는 본인이 부담합니다.',h:'일정·인원을 확정한 뒤 결제하세요. 일정·인원을 바꾸려면 연수계획 변경 신청서(서식 2)를 먼저 냅니다.',s:'Track 1 운영 기준'},
  {n:'개인 카드·현금으로 항공·숙박 결제',k:['개인카드','내카드','체크카드','현금','내돈','먼저결제','선결제'],v:'no',w:'항공·숙박·교통은 보조금 전용카드(e나라도움 카드) 결제가 원칙입니다. 개인 카드나 현금으로 낸 금액은 정산이 어렵습니다.',h:'결제 전에 교학팀과 카드 사용 일정을 잡으세요.',s:'지침 p.57'},
- {n:'회의비(출국 전 국내 회의)',k:['회의비','사전모임','팀회의','회식','오리엔테이션'],c:[[['회의','모임'],['한국','국내','출국전','가기전','출발전','학교']]],v:'cond',w:'출국 전 국내 회의만, 팀별 예산 신청서에 넣고 예산 변경 승인 후 사용할 수 있습니다. 1인 1식 50,000원 이내, 09:00~22:00 결제(공휴일·심야 불가), 회의 1건에 1번 결제, 주류 불가.',h:'카드영수증, 회의록(일시·장소·내용·사진), 참석자 명단(자필 서명, 전자서명 불인정) · 건당 50만원 이상은 참석자 확인서',s:'지침 p.18, p.45, p.52 / 관리지침 제21조'},
- {n:'다과비(국내 회의)',k:['다과','간식','과자','음료'],c:[[['커피','카페','음료','간식'],['회의','모임','한국','국내']]],v:'cond',w:'출국 전 국내 회의에서 다과만 쓰면 1인 10,000원 이내입니다. 현지에서 사 먹는 커피·간식은 일비·식비로 충당합니다.',h:'회의비와 같은 증빙',s:'지침 p.18'},
+ {n:'회의비(출국 전 국내 회의)',k:['회의비','사전모임','팀회의','회식','오리엔테이션'],c:[[['회의','모임'],['한국','국내','출국전','가기전','출발전','학교']]],v:'cond',w:'출국 전 국내 회의만, 팀별 예산 신청서에 넣고 예산 변경 승인 후 사용할 수 있습니다. 1인 1식 50,000원 이내, 09:00~22:00 결제(공휴일·심야 불가), 회의 1건에 1번 결제, 주류 불가.',h:'증빙: ① 카드영수증(배달 주문은 배달전표) ② 회의록(시간·장소·사진) ③ 참석자 명단(자필 서명, 전자서명 불인정) ④ 회의 개최 원안·결과보고 · 건당 50만원 이상은 참석자 확인서',s:'지침 p.18, p.45~46, p.52 / 관리지침 제21조'},
+ {n:'다과비(국내 회의)',k:['다과','간식','과자','음료'],c:[[['커피','카페','음료','간식'],['회의','모임','한국','국내']]],v:'cond',w:'출국 전 국내 회의에서 다과만 쓰면 1인 10,000원 이내입니다. 현지에서 사 먹는 커피·간식은 일비·식비로 충당합니다.',h:'증빙: ① 카드영수증(배달 주문은 배달전표) ② 거래명세서(단가·품목·수량 보이는 영수증으로 대체 가능) ③ 회의록(시간·장소·사진) ④ 참석자 명단(서명, 전자서명 불인정) ⑤ 회의 개최 원안·결과보고',s:'지침 p.18, p.46'},
  {n:'현지 회의비·방문기관과의 식사·접대',k:['현지회의','접대','대접','사드려','사줘','사주','한턱','쏘'],c:[[['방문기관','연구소','기관','현지인','외국','담당자','파트너','초청','상대방','회사','기업','교수님들','사람들','연구원','관계자','랩'],['식사','밥','저녁','점심','회식','커피','회의','미팅','술','대접','먹']]],v:'no',w:'현지에서 쓰는 회의비는 지원하지 않습니다. 방문기관 관계자와 식사·회의를 하더라도 사업비로 결제할 수 없고, 내 몫은 식비 정액으로만 받습니다.',h:'방문기관이 식사를 제공하면 활동일지에 적어 식비를 줄입니다.',s:'Track 1 운영 기준'},
  {n:'자문료·강사료·사례비·통역료',k:['자문','강사','강의료','사례','통역','번역','가이드비','수고비','인건비','출연료'],c:[[['돈','비용','드려','줘','지급','사례'],['교수','연구원','가이드','통역사','강연','발표자','현지인']]],v:'no',w:'사람에게 주는 사례성 경비는 Track 1에서 지급하지 않습니다. 실제 연수 제반경비만 지원합니다.',h:'방문기관·현지 인사도 마찬가지입니다.',s:'Track 1 운영 기준'},
  {n:'기념품·선물',k:['기념품','선물','답례','기프트','굿즈','꽃','화환','감사표시'],v:'no',w:'기념품·선물비는 집행 제한 항목입니다(방문기관에 드리는 선물 포함).',h:'',s:'지침 p.19 주요 집행 제한 항목'},
- {n:'관광·입장료·투어',k:['관광','입장료','투어','박물관','미술관','관람','유람선','자유일정','구경','놀러','여행지'],v:'no',w:'관광·자유일정 비용은 지원하지 않습니다. 전공과 연계된 기관 견학이라면 일정표에 근거(담당자·학습 내용)를 적고 결제 전에 문의하세요.',h:'관광으로 보이는 날은 일비·식비도 인정되지 않을 수 있습니다.',s:'지침 p.19, Track 1 운영 기준'},
+ {n:'관광·입장료·투어',k:['관광','입장료','투어','박물관','미술관','관람','유람선','자유일정','구경','놀러','여행지'],v:'no',w:'관광·자유일정 비용은 지원하지 않습니다. 방문기관 일정 없이 박물관·관광지·구시가지 등만 가는 날은 그날 일비·식비도 지급하지 않습니다.',h:'전공과 연계된 기관 견학이라면 일정표에 근거(담당자·학습 내용)를 적고 결제 전에 문의하세요.',s:'지침 p.19, Track 1 운영 기준'},
+ {n:'방문기관 없는 날·빈 날의 일비·식비',k:['빈날','비는날','쉬는날','주말','일정없','자유시간','방문기관없','기관없','기관방문없','방문없는','쉬는','휴식'],v:'no',w:'방문기관 일정이 없는 날(박물관·관광지만 가는 날, 일정이 비어 있는 주말 등)은 그날 일비·식비를 지급하지 않습니다.',h:'실제 활동(데이터 정리·자체 실습 등)이 있으면 날짜별 일정표에 장소·내용을 적고 그날 활동일지를 냅니다.',s:'Track 1 운영 기준(공통 검토 의견)'},
+ {n:'자체 세미나·숙소 회의',k:['자체세미나','팀세미나','숙소회의','자체회의','자체실습','정리하는날'],v:'cond',w:'방문기관 일정이 아니므로 활동 내용·장소를 일정표에 구체적으로 적어야 하고, 현지 회의비(식사·다과)는 지원하지 않습니다.',h:'',s:'Track 1 운영 기준(공통 검토 의견)'},
+ {n:'숙박비를 객실 단위로 계산',k:['객실단위','객실당','방값','방하나','객실수','룸당'],v:'cond',w:'산출은 1인 1박 상한 × 인원 × 박수로 합니다. 객실 요금 × 객실 수 산식은 인정되지 않으며, 2인 1실이면 객실 요금 ÷ 인원이 1인 상한 이내인지 확인합니다.',h:'',s:'지침 p.57, 공통 검토 의견'},
+ {n:'식비를 식당 가격으로 계산',k:['식당가격','식당기준','1인3만원','현지식당','밥값계산','식비계산'],v:'cond',w:'식비는 식당 가격이 아니라 지침 단가(학생 나 59·가 81달러, 교수 나 78·가 107달러) × 일수로 계산하고, 일비도 따로 넣습니다.',h:'',s:'지침 p.57, 공통 검토 의견'},
+ {n:'수료생·휴학생 참여',k:['수료','수료생','휴학','졸업예정','졸업'],v:'ask',w:'재학 여부에 따라 참여 자격이 달라질 수 있어 교학팀 확인이 필요합니다. 참여 인원은 신청서 명단 기준으로 통일합니다.',h:'',s:'공통 검토 의견'},
+ {n:'방문기관 수용 확인',k:['수용확인','초청장','초청','이메일회신','섭외','컨택','수락'],v:'cond',w:'방문기관마다 수용 확인 자료(이메일 회신 등)를 계획서와 함께 냅니다.',h:'',s:'공통 검토 의견'},
+ {n:'활동 영상',k:['영상','동영상','비디오','브이로그','video','촬영'],v:'cond',w:'팀 활동 영상은 결과보고 때 필수로 제출합니다. 영상이 없으면 결과보고가 완료되지 않습니다.',h:'현지에서 활동 장면을 미리 찍어 두세요. 마감 2027. 2. 5.(금)',s:'Track 1 운영 기준'},
+ {n:'신분증·통장 사본',k:['신분증','통장','통장사본','계좌','계좌이체','입금','주민등록증','운전면허'],v:'cond',w:'일비·식비는 귀국 후 개인 계좌로 이체하므로 학생·교수 모두 신분증 사본과 본인 명의 통장 사본을 냅니다.',h:'국외여비 지급 신청서(첨부 10)와 함께 제출 폼으로 제출: https://forms.cloud.microsoft/r/ZQ8npJsAi2',s:'Track 1 운영 기준'},
+ {n:'일일 활동일지',k:['활동일지','일지','일일','데일리'],v:'cond',w:'학생·교수 모두 현지 일정 날짜별로 1장씩, 활동 사진 1장 이상을 넣어 냅니다. 활동일지가 없는 날은 일비·식비를 지급하지 않습니다.',h:'첨부 7 양식 · 귀국 후 국외여비 지급 신청서와 함께',s:'첨부 10 작성 기준'},
  {n:'쇼핑·팁',k:['쇼핑','팁','tip','면세','개인물품','옷'],v:'no',w:'개인 소비는 지원하지 않습니다.',h:'',s:''},
  {n:'술(주류)',k:['술','맥주','와인','주류','소주','펍','pub','칵테일'],v:'no',w:'주류 구입 비용은 집행할 수 없습니다(국내 회의비 포함).',h:'',s:'지침 p.18, p.19'},
  {n:'학회 등록비·학술대회 참석',k:['학회','학술대회','컨퍼런스','conference','등록비','포스터발표','심포지엄','워크숍참가'],v:'no',w:'Track 1은 학술대회 참석을 목적으로 하지 않아 학회 등록비와 학술대회 일정은 지원하지 않습니다.',h:'',s:'Track 1 운영 기준'},
- {n:'인쇄비(연수 자료집·발표 책자)',k:['인쇄','책자','자료집','출력','제본','팜플렛','브로슈어','현수막','포스터'],v:'cond',w:'연수 관련 책자 등 사업 목적 인쇄물만, 팀별 예산 신청서에 넣고 예산 변경 승인 후 사용할 수 있습니다(운영비 › 일반수용비).',h:'견적서(100만원 이상은 비교 견적 추가), 카드영수증 또는 전자세금계산서(간이·수기 불가), 거래명세서, 검수 사진',s:'지침 p.18, p.40'},
- {n:'소모품(필기구·명찰·파일 등)',k:['소모품','필기구','명찰','파일','문구','usb','건전지','소모성','노트','펜'],v:'cond',w:'현장학습·학술교류에 직접 쓰는 소모성 물품만, 예산 변경 승인 후 사용할 수 있습니다(운영비 › 일반수용비).',h:'견적서, 영수증 또는 전자세금계산서, 거래명세서, 검수 사진 · 인터넷 구매 포인트 반납',s:'지침 p.41, p.82'},
+ {n:'인쇄비(연수 자료집·발표 책자)',k:['인쇄','책자','자료집','출력','제본','팜플렛','브로슈어','현수막','포스터'],v:'cond',w:'연수 관련 책자 등 사업 목적 인쇄물만, 팀별 예산 신청서에 넣고 예산 변경 승인 후 사용할 수 있습니다(운영비 › 일반수용비).',h:'증빙: ① 카드영수증 또는 전자(세금)계산서(간이·수기 불가) ② 거래명세서 ③ 견적서(100만원 이상은 다른 업체 견적 1부 추가) ④ 검수·인수증(사진 포함, 별첨 1) ⑤ 전자(세금)계산서면 통장 사본·사업자등록증 ⑥ 사업 시행 원안·결과보고',s:'지침 p.18, p.40'},
+ {n:'소모품(필기구·명찰·파일 등)',k:['소모품','필기구','명찰','파일','문구','usb','건전지','소모성','노트','펜'],v:'cond',w:'현장학습·학술교류에 직접 쓰는 소모성 물품만, 예산 변경 승인 후 사용할 수 있습니다(운영비 › 일반수용비).',h:'증빙: ① 카드영수증 또는 전자(세금)계산서(간이·수기 불가) ② 거래명세서 ③ 견적서(100만원 이상은 다른 업체 견적 1부 추가) ④ 인터넷 구매 포인트 반납 확인 ⑤ 검수·인수증(사진 포함, 별첨 1) ⑥ 전자(세금)계산서면 통장 사본·사업자등록증 ⑦ 사업 시행 원안·결과보고',s:'지침 p.41, p.82'},
  {n:'노트북·태블릿·장비 구매',k:['노트북','태블릿','아이패드','카메라','장비','기자재','모니터','드론','휴대폰','측정기','삼각대'],v:'no',w:'자산성 물품·집기비품은 Track 1 팀 예산으로 살 수 없습니다.',h:'',s:'지침 p.55, p.82'},
  {n:'비자·입국허가 발급비',k:['비자','visa','esta','eta','etias','입국허가'],v:'cond',w:'방문 국가에서 꼭 필요한 비자·입국허가(ESTA·ETA 등) 수수료는 실비로 정산할 수 있습니다(결과보고서 소요경비의 ‘제세’). 급행 수수료·대행료는 제외합니다.',h:'영수증 또는 카드전표 보관 · 처음이면 결제 전에 문의',s:'여비 지급 세칙 제18조의4, 첨부 8 작성예시'},
  {n:'위탁 수하물 추가 요금',k:['수하물','캐리어','짐','초과','baggage','추가요금'],v:'ask',w:'연수 물품 때문인지 등 사유에 따라 판단해야 합니다.',h:'결제 전에 문의하세요.',s:''},
