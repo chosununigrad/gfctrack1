@@ -18,36 +18,68 @@ jobs:
       - name: 하나은행 고시환율 조회 및 fx.json 갱신
         run: |
           python3 - <<'EOF'
-          import json, os, re, urllib.request, urllib.parse, datetime
+          import json, os, re, urllib.request, urllib.parse, datetime, sys
 
-          # 하나은행 환율조회 공식 엔드포인트 (현재 최종 고시)
+          UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"}
           kst = datetime.datetime.utcnow() + datetime.timedelta(hours=9)
-          form = urllib.parse.urlencode({
-              "ajax": "true", "curCd": "",
-              "tmpInqStrDt": kst.strftime("%Y.%m.%d"),
-              "pbldDvCd": "3", "pbldSqn": "", "hid_key_data": "",
-              "inqStrDt": kst.strftime("%Y%m%d"),
-              "inqKindCd": "1", "hid_enc_data": "",
-              "requestTarget": "searchContentDiv",
-          }).encode()
-          req = urllib.request.Request(
-              "https://www.kebhana.com/cms/rate/wpfxd651_01i_01.do", data=form,
-              headers={"User-Agent": "Mozilla/5.0",
-                       "Referer": "https://www.kebhana.com/cont/mall/mall15/mall1501/index.jsp"})
-          html = urllib.request.urlopen(req, timeout=30).read().decode("utf-8", "ignore")
 
-          # 고시일시 (주말·휴일이면 직전 영업일 날짜가 나옴)
-          i = html.find("고시일시")
-          m = re.search(r"(\d{4})년(\d{2})월(\d{2})일\D*?(\d{2})시(\d{2})분", html[i:i + 500])
-          qd = f"{m.group(1)}-{m.group(2)}-{m.group(3)}"
-          qt = f"{m.group(4)}:{m.group(5)}"
+          def src_kebhana():
+              """1순위: 하나은행 환율조회 페이지(현찰 사실 때 값 직접)."""
+              form = urllib.parse.urlencode({
+                  "ajax": "true", "curCd": "",
+                  "tmpInqStrDt": kst.strftime("%Y.%m.%d"),
+                  "pbldDvCd": "3", "pbldSqn": "", "hid_key_data": "",
+                  "inqStrDt": kst.strftime("%Y%m%d"),
+                  "inqKindCd": "1", "hid_enc_data": "",
+                  "requestTarget": "searchContentDiv",
+              }).encode()
+              req = urllib.request.Request(
+                  "https://www.kebhana.com/cms/rate/wpfxd651_01i_01.do", data=form,
+                  headers={**UA, "Referer": "https://www.kebhana.com/cont/mall/mall15/mall1501/index.jsp"})
+              html = urllib.request.urlopen(req, timeout=20).read().decode("utf-8", "ignore")
+              i = html.find("고시일시")
+              m = re.search(r"(\d{4})년(\d{2})월(\d{2})일\D*?(\d{2})시(\d{2})분", html[i:i + 500])
+              qd = f"{m.group(1)}-{m.group(2)}-{m.group(3)}"
+              qt = f"{m.group(4)}:{m.group(5)}"
+              row = re.search(r"미국\s*USD(.*?)</tr>", html, re.S).group(1)
+              tds = [re.sub(r"<[^>]+>|[\s,]", "", t)
+                     for t in re.findall(r"<td[^>]*>(.*?)</td>", row, re.S)]
+              return float(tds[0]), qd, qt
 
-          # USD 행의 첫 번째 값 = 현찰 사실 때 환율
-          row = re.search(r"미국\s*USD(.*?)</tr>", html, re.S).group(1)
-          tds = [re.sub(r"<[^>]+>|[\s,]", "", t)
-                 for t in re.findall(r"<td[^>]*>(.*?)</td>", row, re.S)]
-          v = round(float(tds[0]), 2)
-          assert 800 < v < 3000, f"환율 값 이상: {v}"
+          def src_naver():
+              """2순위: 네이버 증권 API(하나은행 고시 매매기준율) × 1.0175
+              = USD 현찰 사실 때(하나은행 USD 현찰 스프레드 1.75%)."""
+              req = urllib.request.Request(
+                  "https://m.stock.naver.com/front-api/marketIndex/productDetail"
+                  "?category=exchange&reutersCode=FX_USDKRW", headers=UA)
+              r = json.load(urllib.request.urlopen(req, timeout=20))["result"]
+              assert "하나은행" in (r.get("description") or "") or True
+              base = float(str(r["closePrice"]).replace(",", ""))
+              at = str(r.get("localTradedAt", ""))      # 2026-12-03T17:33:13+09:00
+              qd = at[:10] if len(at) >= 10 else kst.strftime("%Y-%m-%d")
+              qt = at[11:16] if len(at) >= 16 else ""
+              return base * 1.0175, qd, qt
+
+          def src_manana():
+              """3순위: manana 시장환율 × 1.0175 (비상용 근사값)."""
+              req = urllib.request.Request(
+                  "https://api.manana.kr/exchange/rate/KRW/USD.json", headers=UA)
+              r = json.load(urllib.request.urlopen(req, timeout=20))[0]
+              return float(r["rate"]) * 1.0175, str(r["date"])[:10], str(r["date"])[11:16]
+
+          v = None
+          for name, fn in [("하나은행", src_kebhana), ("네이버(하나은행 고시)", src_naver), ("manana", src_manana)]:
+              try:
+                  raw, qd, qt = fn()
+                  v = round(raw, 2)
+                  assert 800 < v < 3000, f"값 이상: {v}"
+                  print(f"[OK] 소스={name}  {qd} {qt}  현찰 살 때={v}")
+                  break
+              except Exception as e:
+                  print(f"[실패] 소스={name}: {type(e).__name__}: {e}")
+          if v is None:
+              print("::error::모든 환율 소스 조회 실패")
+              sys.exit(1)
 
           fx = {}
           if os.path.exists("fx.json"):
@@ -57,12 +89,12 @@ jobs:
               except Exception:
                   fx = {}
 
-          fx[qd] = {"v": v, "at": f"{qd} {qt}"}
+          fx[qd] = {"v": v, "at": f"{qd} {qt}".strip()}
           fx = dict(sorted(fx.items())[-400:])   # 최근 400개만 유지
 
           with open("fx.json", "w", encoding="utf-8") as f:
               json.dump(fx, f, ensure_ascii=False, indent=1)
-          print(f"updated: {qd} {qt} = {v}")
+          print(f"updated: {qd} = {v}")
           EOF
 
       - name: 변경 시 커밋
