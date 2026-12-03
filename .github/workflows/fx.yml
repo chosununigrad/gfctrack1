@@ -1,0 +1,60 @@
+name: 환율 자동 업데이트 (하나은행 USD 현찰 살 때)
+
+on:
+  schedule:
+    # UTC 기준 → KST 10:20 / 14:20 / 19:20 (평일만)
+    - cron: '20 1,5,10 * * 1-5'
+  workflow_dispatch:   # Actions 탭에서 수동 실행 버튼
+
+permissions:
+  contents: write
+
+jobs:
+  fx:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 환율 조회 및 fx.json 갱신
+        run: |
+          python3 - <<'EOF'
+          import json, os, urllib.request
+
+          # 하나은행 고시환율(네이버·업비트 등이 쓰는 두나무 공개 API, provider=하나은행)
+          URL = "https://quotation-api-cdn.dunamu.com/v1/forex/recent?codes=FRX.KRWUSD"
+          req = urllib.request.Request(URL, headers={"User-Agent": "Mozilla/5.0"})
+          data = json.load(urllib.request.urlopen(req, timeout=30))[0]
+
+          assert data.get("provider", "하나은행") and data.get("currencyCode") == "USD"
+          v = round(float(data["cashBuyingPrice"]), 2)   # 현찰 살 때
+          d = str(data["date"])[:10]                      # YYYY-MM-DD (주말·휴일엔 직전 영업일 날짜)
+          t = str(data.get("time", ""))[:5]               # HH:MM
+
+          fx = {}
+          if os.path.exists("fx.json"):
+              try:
+                  with open("fx.json", encoding="utf-8") as f:
+                      fx = json.load(f) or {}
+              except Exception:
+                  fx = {}
+
+          fx[d] = {"v": v, "at": f"{d} {t}".strip()}
+          # 최근 400개만 유지
+          fx = dict(sorted(fx.items())[-400:])
+
+          with open("fx.json", "w", encoding="utf-8") as f:
+              json.dump(fx, f, ensure_ascii=False, indent=1)
+          print(f"updated: {d} = {v}")
+          EOF
+
+      - name: 변경 시 커밋
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          if ! git diff --quiet fx.json; then
+            git add fx.json
+            git commit -m "fx: $(date +'%Y-%m-%d') 환율 자동 갱신"
+            git push
+          else
+            echo "변경 없음"
+          fi
