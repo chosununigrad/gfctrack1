@@ -160,6 +160,22 @@ nav.tabs button[aria-selected="true"]{background:var(--ink);color:var(--bg)}
 .grid label small{order:3;min-height:0!important}
 footer.contact{position:static!important}
 h1{font-size:28px;letter-spacing:-.01em}
+/* 전체 항목: 주제별 그룹 + 아코디언 */
+.ghead{display:flex;align-items:center;gap:8px;margin:10px 0 0;font-size:14px;font-weight:700;color:var(--ink)}
+.ghead span{font-family:var(--f-num);font-size:12px;font-weight:600;color:var(--mute)}
+.ghead::after{content:'';flex:1;height:1px;background:var(--line)}
+details.acc{border:1px solid var(--line);border-left-width:5px;border-radius:10px;background:var(--panel)}
+details.acc.ok{border-left-color:var(--ok)}details.acc.cond{border-left-color:var(--cond)}details.acc.no{border-left-color:var(--no)}details.acc.ask{border-left-color:var(--ask)}
+details.acc summary{list-style:none;display:flex;align-items:center;gap:10px;padding:10px 14px;cursor:pointer;font-weight:600;font-size:15px}
+details.acc summary::-webkit-details-marker{display:none}
+details.acc summary .t{flex:1;min-width:0}
+details.acc summary::after{content:'+';flex:none;color:var(--mute);font-family:var(--f-num);font-weight:600}
+details.acc[open] summary::after{content:'−'}
+details.acc summary:hover{background:var(--bg);border-radius:9px}
+details.acc .accbody{padding:2px 16px 14px;display:flex;flex-direction:column;gap:6px}
+details.acc .accbody p{margin:0;color:var(--soft)}
+details.acc .accbody .how{font-size:13px;color:var(--mute)}
+details.acc .pill{flex:none}
 </style>
 </head>
 <body>
@@ -195,6 +211,7 @@ h1{font-size:28px;letter-spacing:-.01em}
     <div class="quick" id="quick" aria-label="자주 묻는 질문"></div>
     <div class="res" id="res" aria-live="polite"></div>
     <div class="row" style="justify-content:space-between"><h2>전체 항목</h2><div class="cat" id="vf"></div></div>
+    <p class="sub">항목 이름을 누르면 자세한 내용이 열려요. <button type="button" class="btn" id="xall" style="font-size:13px;padding:4px 10px;margin-left:6px">모두 펼치기</button></p>
     <div class="res" id="all"></div>
   </section>
 
@@ -407,10 +424,27 @@ function search(q){const t=norm(q);const box=$('#res');if(!t){box.innerHTML='';r
 $('#quick').innerHTML=QUICK.map(w=>`<button type="button" data-q="${esc(w)}">${esc(w)}</button>`).join('');
 $('#quick').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;$('#q').value=b.dataset.q;search(b.dataset.q)});
 $('#q').addEventListener('input',e=>search(e.target.value));
-let VF='';
+let VF='',XO=false;
+/* 전체 항목을 주제별로 묶어 보여주기 — R에 새 항목을 추가하면 아래 목록에도 이름을 넣어 주세요(안 넣으면 '기타'로 표시) */
+const GROUPS=[
+ ['항공·교통',['항공료','비즈니스석·좌석 업그레이드','현지 교통비(택시·지하철·버스)','도시 간 이동(기차·고속버스)','국내 구간 교통(광주↔인천공항)','공항세·유류할증료','위탁 수하물 추가 요금','렌터카·주유·주차']],
+ ['숙박',['숙박비','숙박 할인정액(영수증이 없을 때)','숙박비를 객실 단위로 계산']],
+ ['일비·식비',['일비','식비','식비를 식당 가격으로 계산','방문기관 없는 날·빈 날의 일비·식비']],
+ ['현지에서 쓰는 개인 경비',['통신비(유심·로밍·eSIM)','쇼핑·팁','술(주류)','세탁비·의약품·병원비','관광·입장료·투어','기념품·선물','현지 회의비·방문기관과의 식사·접대','자문료·강사료·사례비·통역료','학회 등록비·학술대회 참석']],
+ ['국내 회의·물품 — 예산 변경 승인 후',['회의비(출국 전 국내 회의)','다과비(국내 회의)','인쇄비(연수 자료집·발표 책자)','소모품(필기구·명찰·파일 등)','노트북·태블릿·장비 구매']],
+ ['절차·서류·변경',['여행자보험','취소·변경 수수료','개인 카드·현금으로 항공·숙박 결제','자체 세미나·숙소 회의','수료생·휴학생 참여','방문기관 수용 확인','활동 영상','신분증·통장 사본','일일 활동일지','비자·입국허가 발급비','인원·일정·방문기관 변경']]
+];
+function row(r){return `<details class="acc ${r.v}"><summary><span class="pill ${r.v}">${VL[r.v]}</span><span class="t">${esc(r.n)}</span></summary><div class="accbody"><p>${esc(r.w)}</p>${r.h?`<p class="how">${esc(r.h)}</p>`:''}${r.s?`<p class="src">근거: ${esc(r.s)}</p>`:''}${r.v==='no'||r.v==='ask'?`<p class="contactline">${ASK}</p>`:''}</div></details>`}
 function renderAll(){$('#vf').innerHTML=[['','전체'],['ok','가능'],['cond','조건부'],['no','불가'],['ask','문의']].map(([v,l])=>`<button type="button" data-vf="${v}" aria-pressed="${VF===v}">${l} ${v?R.filter(r=>r.v===v).length:R.length}</button>`).join('');
-  $('#all').innerHTML=R.filter(r=>!VF||r.v===VF).map(card).join('')}
+  const list=R.filter(r=>!VF||r.v===VF);const used=new Set();
+  let html=GROUPS.map(([g,ns])=>{const items=ns.map(n=>{const r=list.find(x=>x.n===n);if(r)used.add(r.n);return r}).filter(Boolean);
+    return items.length?`<div class="ghead"><b>${esc(g)}</b><span>${items.length}</span></div>`+items.map(row).join(''):''}).join('');
+  const rest=list.filter(r=>!used.has(r.n));
+  if(rest.length)html+=`<div class="ghead"><b>기타</b><span>${rest.length}</span></div>`+rest.map(row).join('');
+  $('#all').innerHTML=html;
+  XO=false;const xb=$('#xall');if(xb)xb.textContent='모두 펼치기'}
 $('#vf').addEventListener('click',e=>{const b=e.target.closest('[data-vf]');if(!b)return;VF=b.dataset.vf;renderAll()});
+$('#xall').addEventListener('click',()=>{XO=!XO;document.querySelectorAll('#all details.acc').forEach(d=>d.open=XO);$('#xall').textContent=XO?'모두 접기':'모두 펼치기'});
 renderAll();
 
 /* ---------- 환율 ---------- */
