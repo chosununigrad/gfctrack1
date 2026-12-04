@@ -101,8 +101,8 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          if ! git diff --quiet fx.json; then
-            git add fx.json
+          git add fx.json
+          if ! git diff --cached --quiet; then
             git commit -m "fx: $(date +'%Y-%m-%d') 환율 자동 갱신"
             git push
           else
