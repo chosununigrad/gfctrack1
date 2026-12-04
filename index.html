@@ -194,15 +194,18 @@ details.acc .pill{flex:none}
   </header>
   <div class="go">
     <a href="forms.html"><em>바로가기 →</em><b>서식 작성 도우미</b><span>공통 정보·팀원만 넣으면 서식 1~4·첨부 7·첨부 10이 채워지고, 한글 파일로 받거나 PDF로 저장할 수 있어요.</span></a>
-    <a href="#v-dl"><em>내려받기 ↓</em><b>빈 양식(한글) 14종</b><span>동의서·서약서·서식 1~4·활동일지·결과보고서·검수증·회의록 등 모든 양식을 한 번에 받을 수 있어요.</span></a>
-    <a href="#v-ev"><em>꼭 확인 ↓</em><b>증빙서류 체크리스트</b><span>인쇄비·소모품·회의비·항공·숙박·일비 등 항목별로 내야 할 서류예요. 신분증·통장 사본은 학생·교수 모두 필수예요.</span></a>
-    <a href="#v-rv"><em>꼭 읽기 ↓</em><b>계획서 공통 검토 의견</b><span>선정팀 계획서에서 공통으로 나온 보완 사항이에요. 방문기관 없는 날은 일비·식비가 나오지 않아요.</span></a>
+    <a href="#v-dl"><em>내려받기 →</em><b>빈 양식(한글) 14종</b><span>동의서·서약서·서식 1~4·활동일지·결과보고서·검수증·회의록 등 모든 양식을 한 번에 받을 수 있어요.</span></a>
+    <a href="#v-ev"><em>꼭 확인 →</em><b>증빙서류 체크리스트</b><span>인쇄비·소모품·회의비·항공·숙박·일비 등 항목별로 내야 할 서류예요. 신분증·통장 사본은 학생·교수 모두 필수예요.</span></a>
+    <a href="#v-rv"><em>꼭 읽기 →</em><b>계획서 공통 검토 의견</b><span>선정팀 계획서에서 공통으로 나온 보완 사항이에요. 방문기관 없는 날은 일비·식비가 나오지 않아요.</span></a>
   </div>
 
   <nav class="tabs" role="tablist" aria-label="도구 선택">
     <button role="tab" id="tab-check" aria-controls="v-check" aria-selected="true" data-view="check">쓸 수 있나요?</button>
     <button role="tab" id="tab-calc" aria-controls="v-calc" aria-selected="false" data-view="calc">경비 계산</button>
     <button role="tab" id="tab-dates" aria-controls="v-dates" aria-selected="false" data-view="dates">일정·마감</button>
+    <button role="tab" id="tab-ev" aria-controls="v-ev" aria-selected="false" data-view="ev">증빙서류</button>
+    <button role="tab" id="tab-rv" aria-controls="v-rv" aria-selected="false" data-view="rv">검토 의견</button>
+    <button role="tab" id="tab-dl" aria-controls="v-dl" aria-selected="false" data-view="dl">양식 내려받기</button>
   </nav>
 
   <!-- 1. 항목 확인 -->
@@ -309,7 +312,7 @@ details.acc .pill{flex:none}
 
 
 
-  <section class="panel" id="v-ev" aria-labelledby="ev-h">
+  <section class="panel" id="v-ev" role="tabpanel" aria-labelledby="tab-ev" hidden>
     <h2 id="ev-h">항목별 증빙서류 체크리스트</h2>
     <p class="sub">「RISE 사업비 집행 및 관리 매뉴얼(4차 개정)」 2-2. 필수 지출증빙서류(p.40~47) 기준입니다. 번호 순서대로 붙여 주세요.</p>
     <div class="must"><b>필수 제출 서류</b><ul><li><b>학생·교수 모두</b> 신분증 사본, 본인 명의 통장 사본 — 일비·식비를 계좌이체로 지급하기 때문</li><li><b>학생·교수 모두</b> 일일 활동일지(첨부 7) — 현지 일정 날짜별 1장, 사진 1장 이상. 빠진 날은 일비·식비 미지급</li><li><b>팀</b> 팀 활동 영상 — 결과보고 필수, 없으면 결과보고 미완료</li></ul><span class="mnote">서류는 <a class="sub-go" href="https://forms.cloud.microsoft/r/ZQ8npJsAi2" target="_blank" rel="noopener">제출 폼(Microsoft Forms)</a>으로 내세요. 이 사이트에는 아무 파일도 올라가지 않습니다.</span></div>
@@ -317,7 +320,7 @@ details.acc .pill{flex:none}
     <h3>공통으로 지킬 것</h3>
     <ul class="rv"><li>증빙은 사업 시행 원안부터 시행 순서(시간순)대로 붙입니다(지침 p.39).</li><li>여비 증빙은 운임(교통비) → 숙박비 → 기타(영수증·사진) 순서로 붙이고, PDF 파일 1개로 합쳐 냅니다(지침 p.46).</li><li>거래명세서·견적서 금액 합계가 맞지 않거나, 화질이 낮아 읽기 어렵거나, 서류 순서가 바뀌거나 빠지면 반려됩니다(지침 p.39).</li><li>여기 없는 증빙이 필요해 보이면 결제 전에 교학팀에 먼저 물어보세요(지침 p.39).</li></ul>
   </section>
-  <section class="panel" id="v-rv" aria-labelledby="rv-h">
+  <section class="panel" id="v-rv" role="tabpanel" aria-labelledby="tab-rv" hidden>
     <h2 id="rv-h">계획서 공통 검토 의견</h2>
     <p class="sub">선정팀 계획서를 검토하며 공통으로 나온 보완 사항입니다. 제출 전에 우리 팀 계획서도 확인해 주세요.</p>
     <div class="must"><b>필수 제출 서류</b><ul><li><b>학생·교수 모두</b> 신분증 사본, 본인 명의 통장 사본 — 일비·식비를 계좌이체로 지급하기 때문</li><li><b>학생·교수 모두</b> 일일 활동일지(첨부 7) — 현지 일정 날짜별 1장, 사진 1장 이상. 빠진 날은 일비·식비 미지급</li><li><b>팀</b> 팀 활동 영상 — 결과보고 필수, 없으면 결과보고 미완료</li></ul><span class="mnote">서류는 <a class="sub-go" href="https://forms.cloud.microsoft/r/ZQ8npJsAi2" target="_blank" rel="noopener">제출 폼(Microsoft Forms)</a>으로 내세요. 이 사이트에는 아무 파일도 올라가지 않습니다.</span></div>
@@ -344,7 +347,7 @@ details.acc .pill{flex:none}
       <li><b>환율</b> — 출장 신청 시점 고시환율(현찰 살 때)을 적용합니다.</li>
     </ol>
   </section>
-  <section class="panel" id="v-dl" aria-labelledby="dl-h">
+  <section class="panel" id="v-dl" role="tabpanel" aria-labelledby="tab-dl" hidden>
     <h2 id="dl-h">빈 양식 내려받기(한글)</h2>
     <p class="sub">눌러서 받은 뒤 한글에서 바로 쓰세요. 서식 1~4·첨부 7·첨부 10은 <a href="forms.html">서식 작성 도우미</a>에서 내용을 채워서 받을 수도 있어요.</p>
     <a class="dlall" href="downloads/track1_forms_all.zip" download="Track1_서식_전체.zip">전체 한 번에 받기(zip, 14종)</a>
@@ -549,10 +552,10 @@ function dates(){const dep=pd($('#dep').value),ret=pd($('#ret').value);const st=
 fxUpdate();calc();renderT();dates();
 /* 저장소의 fx.json이 있으면 환율 표에 합침 */
 fetch('fx.json',{cache:'no-store'}).then(r=>r.ok?r.json():{}).then(j=>{if(!j||typeof j!=='object')return;Object.assign(FX,j);FXK.splice(0,FXK.length,...Object.keys(FX).sort());const L=fxLatest();if(L)$('#fxchip').innerHTML=`오늘 기준 환율 <b>${L.v.toLocaleString('ko-KR',{minimumFractionDigits:2})}</b> · ${fmt(L.d)}`;fxUpdate();calc()}).catch(()=>{});
-const V=['check','calc','dates'];
-function show(v){if(!V.includes(v))v='check';V.forEach(x=>{$('#v-'+x).hidden=x!==v;$('#tab-'+x).setAttribute('aria-selected',x===v)})}
+const V=['check','calc','dates','ev','rv','dl'];
+function show(v,sc){v=String(v||'').replace(/^v-/,'');if(!V.includes(v))v='check';V.forEach(x=>{$('#v-'+x).hidden=x!==v;const t=$('#tab-'+x);if(t)t.setAttribute('aria-selected',x===v)});if(sc)document.querySelector('nav.tabs').scrollIntoView()}
 document.querySelector('nav.tabs').addEventListener('click',e=>{const b=e.target.closest('[data-view]');if(!b)return;show(b.dataset.view);try{history.replaceState(null,'','#'+b.dataset.view)}catch(_){location.hash=b.dataset.view}});
-window.addEventListener('hashchange',()=>show(location.hash.slice(1)));show(location.hash.slice(1));
+window.addEventListener('hashchange',()=>show(location.hash.slice(1),true));show(location.hash.slice(1));
 $('#copytel').addEventListener('click',()=>{const t='062-230-6416';const sel=()=>{const r=document.createRange();r.selectNodeContents($('#tel'));const s=getSelection();s.removeAllRanges();s.addRange(r)};if(!navigator.clipboard){sel();return}navigator.clipboard.writeText(t).then(()=>{$('#copytel').textContent='복사됨'},sel)});
 })();
 </script>
